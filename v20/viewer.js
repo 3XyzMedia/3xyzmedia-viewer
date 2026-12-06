@@ -59,8 +59,8 @@ function canRunDesktopMorph(){
 }
 
 
-const quality=['auto','low','high'].includes(shared.qm)?shared.qm:'auto';
-const lowQuality=quality==='low'||(quality==='auto'&&isMobile);
+const quality=isMobile?'low':'high';
+const lowQuality=isMobile;
 window.XYZViewer.lowQuality=lowQuality;
 window.XYZViewer.quality=quality;
 const upAxisRotations={'Z':{rx:0,ry:0,rz:180},'-Z':{rx:180,ry:0,rz:180},'Y':{rx:-90,ry:0,rz:0},'-Y':{rx:90,ry:0,rz:0},'X':{rx:0,ry:90,rz:0},'-X':{rx:0,ry:-90,rz:0}};
@@ -75,7 +75,7 @@ function camMath(){const yaw=rad(camera.o[0]),pitch=rad(camera.o[1]);const d=cam
  right=norm(right);const up=norm(cross(right,f));const r=rad(camera.o[2]),cr=Math.cos(r),sr=Math.sin(r);
  return{cam,f,right:{x:right.x*cr+up.x*sr,y:right.y*cr+up.y*sr,z:right.z*cr+up.z*sr},up:{x:up.x*cr-right.x*sr,y:up.y*cr-right.y*sr,z:up.z*cr-right.z*sr}};
 }
-let mobileFrame=0, mobileScale=.65, perfStarted=false;
+let mobileFrame=0, mobileScale=qs.get('mobileperf')==='turbo'?.4:.65, perfStarted=false;
 const mobileOptimize=isMobile&&qs.get('mobileperf')!=='0';
 function startMobilePerf(){
  if(!mobileOptimize||perfStarted)return;perfStarted=true;
@@ -88,7 +88,7 @@ function startMobilePerf(){
    slow=fps<26?slow+1:0;fast=fps>45?fast+1:0;
    let next=mobileScale;
    if(slow>=2){next=Math.max(.4,mobileScale-.05);slow=0}
-   if(fast>=4){next=Math.min(.65,mobileScale+.05);fast=0}
+   if(fast>=4){next=Math.min(qs.get('mobileperf')==='turbo'?.45:.65,mobileScale+.05);fast=0}
    if(next!==mobileScale){mobileScale=next;try{engine.set('display.framebufferscale',mobileScale)}catch{}}
   }
   requestAnimationFrame(sample);
