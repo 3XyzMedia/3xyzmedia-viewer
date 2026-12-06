@@ -75,12 +75,36 @@ function camMath(){const yaw=rad(camera.o[0]),pitch=rad(camera.o[1]);const d=cam
  right=norm(right);const up=norm(cross(right,f));const r=rad(camera.o[2]),cr=Math.cos(r),sr=Math.sin(r);
  return{cam,f,right:{x:right.x*cr+up.x*sr,y:right.y*cr+up.y*sr,z:right.z*cr+up.z*sr},up:{x:up.x*cr-right.x*sr,y:up.y*cr-right.y*sr,z:up.z*cr-right.z*sr}};
 }
-function render(){camera.d=zoomDistance(camera.d);if(!engine)return;const c=camMath();
+let mobileFrame=0, mobileScale=.65, perfStarted=false;
+const mobileOptimize=isMobile&&qs.get('mobileperf')!=='0';
+function startMobilePerf(){
+ if(!mobileOptimize||perfStarted)return;perfStarted=true;
+ let last=0,sum=0,count=0,slow=0,fast=0;
+ function sample(t){
+  if(document.hidden){last=0;sum=0;count=0;requestAnimationFrame(sample);return}
+  if(last&&(playing||tourPlaying||pointers.size)){sum+=Math.min(250,t-last);count++}
+  last=t;
+  if(count>=24){const fps=1000*count/sum;sum=0;count=0;
+   slow=fps<26?slow+1:0;fast=fps>45?fast+1:0;
+   let next=mobileScale;
+   if(slow>=2){next=Math.max(.4,mobileScale-.05);slow=0}
+   if(fast>=4){next=Math.min(.65,mobileScale+.05);fast=0}
+   if(next!==mobileScale){mobileScale=next;try{engine.set('display.framebufferscale',mobileScale)}catch{}}
+  }
+  requestAnimationFrame(sample);
+ }
+ requestAnimationFrame(sample);
+}
+function render(){
+ if(!mobileOptimize){renderNow();return}
+ if(!mobileFrame)mobileFrame=requestAnimationFrame(()=>{mobileFrame=0;renderNow()});
+}
+function renderNow(){camera.d=zoomDistance(camera.d);if(!engine)return;const c=camMath();
  try{engine.set('view.tx',c.cam.x);engine.set('view.ty',c.cam.y);engine.set('view.tz',c.cam.z);
  engine.set('view.hlookat',deg(Math.atan2(c.f.x,c.f.z)));engine.set('view.vlookat',deg(Math.atan2(c.f.y,Math.hypot(c.f.x,c.f.z))));
  engine.set('view.roll',camera.o[2]);engine.set('view.fov',70);engine.call('view.update()');}catch(e){showError('Ошибка управления камерой.')} }
 function setupEngine(){const r=upAxisRotations[camera.u]||upAxisRotations.Z;
- try{engine.set('display.framebufferscale',lowQuality?.65:1);engine.set('image.splats.rx',r.rx);engine.set('image.splats.ry',r.ry);engine.set('image.splats.rz',r.rz);
+ try{engine.set('display.framebufferscale',mobileOptimize?mobileScale:(lowQuality?.65:1));engine.set('image.splats.rx',r.rx);engine.set('image.splats.ry',r.ry);engine.set('image.splats.rz',r.rz);
  engine.set('display.splats.scale',camera.s>1?camera.s/100:camera.s);
  engine.set('image.splats.antialias',camera.a>2?camera.a/20:camera.a);
                                                                               
@@ -108,7 +132,7 @@ window.xyz70LoaderDone=()=>window.xyzViewerLoaded?.();window.xyz70LoaderError=()
 async function loadKrpano(){if(!model){showError('Некорректная ссылка на PLY');return;}
  if(typeof embedpano!=='function'){showError('Движок krpano не загрузился.');return;}
  const lodInfo=await xyzLODPrepare16(model,shared.lod||{},initial,isMobile);if(lodInfo.manifest)window.xyzLODBounds16=lodInfo.manifest.bounds;
- embedpano({target:'pano',xml:'scene.xml',initvars:{xyz_modelply:lodInfo.url},html5:'only+webgl',focus:true,mobilescale:1,bgcolor:'#03070d',onready:k=>{engine=k;setupEngine();window.xyzLOD16=new xyzLODManager16(lodInfo,{showControl:false,engine:()=>engine,camera:()=>camera,mobile:isMobile,render:()=>setupEngine(),busy:()=>document.getElementById('viewer20k')?.style.display==='block'});window.dispatchEvent(new Event('xyz-viewer-engine'));if(sceneComplete)requestAnimationFrame(setupEngine);}});
+ embedpano({target:'pano',xml:'scene.xml',initvars:{xyz_modelply:lodInfo.url},html5:'only+webgl',focus:true,mobilescale:1,bgcolor:'#03070d',onready:k=>{engine=k;setupEngine();startMobilePerf();window.xyzLOD16=new xyzLODManager16(lodInfo,{showControl:false,engine:()=>engine,camera:()=>camera,mobile:isMobile,render:()=>setupEngine(),busy:()=>document.getElementById('viewer20k')?.style.display==='block'});window.dispatchEvent(new Event('xyz-viewer-engine'));if(sceneComplete)requestAnimationFrame(setupEngine);}});
 }
 function stopPlay(){if(playFrame)cancelAnimationFrame(playFrame);playFrame=0;playing=false;playLast=0;$('play').textContent='▶ PLAY'}
                                                                                        
