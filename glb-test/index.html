@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3XyzMedia RGB Bridge™ · GLB</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#10131a;color:#eee;font:16px system-ui}main{height:100vh;height:100dvh;display:flex;flex-direction:column}header,nav{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}header{justify-content:space-between}model-viewer{flex:1;min-height:0;width:100%;background:radial-gradient(ellipse,#353940,#11151b 72%)}button,label{background:#252c37;color:white;border:1px solid #57616f;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit}label:focus-within{outline:2px solid white}input{position:absolute;width:1px;height:1px;opacity:0}output{color:#bcdaed}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#10131a;color:#eee;font:16px system-ui}main{height:100vh;height:100dvh;display:flex;flex-direction:column}header,nav{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}header{justify-content:space-between}model-viewer{flex:1;min-height:0;width:100%;background:radial-gradient(ellipse,#353940,#11151b 72%)}button,label{background:#252c37;color:white;border:1px solid #57616f;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit}label:focus-within{outline:2px solid white}input{position:absolute;width:1px;height:1px;opacity:0}output{color:#bcdaed}header,nav{position:relative;z-index:100}nav{max-height:38dvh;overflow:auto}select{padding:8px}#movie{z-index:150}</style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js" onerror="document.querySelector('output').textContent='Не удалось загрузить движок. Обновите страницу.'"></script>
 <main><header><strong>3XyzMedia RGB Bridge™</strong><span>GLB · Пробная версия</span></header>
 <section style="position:relative;flex:1;min-height:0"><model-viewer style="height:100%" id="view"  alt="Рубиновые часы Pink Floyd" camera-controls touch-action="pan-y" environment-image="neutral"></model-viewer><canvas id="weather" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></section>
-<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><button id="save">Запомнить вид</button><button id="point">＋ Точка</button><button id="undo">Убрать точку</button><button id="tour">▶ TOUR</button><select id="fx" aria-label="Эффект"><option value="">FX выкл.</option><option value="snow">Снег</option><option value="rain">Дождь</option><option value="flight">Полёт звёзд</option></select><button id="share">Скопировать ссылку</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><output role="status">Загрузка часов…</output></nav></main>
+<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><button id="save">Запомнить вид</button><button id="recall">К сохранённому</button><select id="axis" aria-label="Ось вверх модели"><option>Y</option><option>-Y</option><option>Z</option><option>-Z</option><option>X</option><option>-X</option></select><button id="point">＋ Точка</button><button id="undo">Убрать точку</button><button id="tour">▶ TOUR</button><select id="fx" aria-label="Эффект"><option value="">FX выкл.</option><option value="snow">Снег</option><option value="rain">Дождь</option><option value="flight">Полёт звёзд</option></select><button id="share">Скопировать ссылку</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><button id="fire35" aria-pressed="false">🔥 FIRE</button><button id="music" hidden>♫ Музыка</button><button id="video" hidden>Видео</button><button id="card" hidden>Карточка ВК</button><output role="status">Загрузка часов…</output></nav><audio id="audio" preload="none" loop></audio><dialog id="movie"><button id="closeMovie">Закрыть видео</button><video controls playsinline style="display:block;max-width:80vw;max-height:65vh"></video></dialog></main>
 <script>
 const view=document.querySelector('model-viewer'), statusLine=document.querySelector('output'),play=document.querySelector('#play');
 let localURL='',name='Часы Pink Floyd';
@@ -23,13 +23,14 @@ share.onclick=async()=>{
   try{await navigator.clipboard.writeText(sceneURL());statusLine.textContent='Ссылка скопирована'}
   catch{prompt('Скопируй ссылку на модель',sceneURL())}
 };
-let spinning=false, spinFrame=0, lastSpinTime=null;
+let spinSpeed=15;let spinning=false, spinFrame=0, lastSpinTime=null;
 function spinStep(now){
  if(!spinning)return;
+ if(held.size||now<resumeAt){lastSpinTime=now;spinFrame=requestAnimationFrame(spinStep);return}
  const elapsed=lastSpinTime===null?0:Math.min(now-lastSpinTime,100);
  lastSpinTime=now;
  const orbit=view.getCameraOrbit();
- const theta=orbit.theta+elapsed*Math.PI/12000;
+ const theta=orbit.theta+elapsed*spinSpeed*Math.PI/180000;
  view.cameraOrbit=theta+'rad '+orbit.phi+'rad '+orbit.radius+'m';
  view.jumpCameraToGoal();
  spinFrame=requestAnimationFrame(spinStep);
@@ -40,14 +41,39 @@ function rotate(on){
  if(on)spinFrame=requestAnimationFrame(spinStep);
 }
 play.onclick=()=>rotate(!spinning);
-for(const event of ['pointerdown','wheel'])view.addEventListener(event,()=>rotate(false));
-document.querySelector('#home').onclick=()=>{rotate(false);view.cameraOrbit='0deg 75deg auto';view.cameraTarget='auto auto auto';view.fieldOfView='auto';view.jumpCameraToGoal()};
+const held=new Set();let resumeAt=0;
+view.addEventListener('pointerdown',e=>held.add(e.pointerId));
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{held.delete(e.pointerId);resumeAt=performance.now()+240});
+window.addEventListener('blur',()=>held.clear());
+view.addEventListener('wheel',()=>{resumeAt=performance.now()+350},{passive:true});
 view.addEventListener('load',()=>statusLine.textContent=name);
 view.addEventListener('error',()=>statusLine.textContent='Не удалось открыть GLB');
 document.querySelector('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(localURL)URL.revokeObjectURL(localURL);share.disabled=true;share.title="Для отправки модели нужна публичная HTTPS-ссылка";localURL=URL.createObjectURL(f);name=f.name;view.alt=name;view.src=localURL;rotate(false);statusLine.textContent='Загрузка…';e.target.value=''};
 
 const byId=id=>document.getElementById(id);
-let saved=null,points=[],duration=4,frame=0,homeView=null;
+let fireOn=false;let savedAxis='Y';let saved=null,points=[],duration=4,frame=0,homeView=null;
+const axes={Y:'0deg 0deg 0deg','-Y':'180deg 0deg 0deg',Z:'0deg -90deg 0deg','-Z':'0deg 90deg 0deg',X:'90deg 0deg 0deg','-X':'-90deg 0deg 0deg'};
+const axis=byId('axis');axis.onchange=()=>{view.orientation=axes[axis.value]};
+const hash35=new URLSearchParams(location.hash.slice(1));
+const incoming35=readJSON(hash35.get('scene'))||readJSON(hash35.get('studio'))||{};
+const presentation=incoming35.presentation||{};
+window.XYZViewer={state:presentation,lowQuality:matchMedia('(max-width:700px)').matches};
+window.__xyzViewFXOn=presentation.fm!==0;
+function mediaURL(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:''}catch{return ''}}
+const audio=byId('audio'),movie=byId('movie'),video=movie.querySelector('video');
+if(presentation.me&&mediaURL(presentation.mp)){
+ audio.src=mediaURL(presentation.mp);audio.volume=Math.max(0,Math.min(1,(presentation.mv??100)/100));
+ const music=byId('music');music.hidden=false;music.onclick=()=>audio.paused?audio.play().catch(()=>message('Не удалось открыть аудио')):audio.pause();
+ audio.onplay=()=>music.textContent='Ⅱ Музыка';audio.onpause=()=>music.textContent='♫ Музыка';
+ if(presentation.ma) view.addEventListener('pointerdown',()=>audio.play().catch(()=>{}),{once:true});
+}
+if(mediaURL(presentation.vu)){byId('video').hidden=false;byId('video').onclick=()=>{video.src||=mediaURL(presentation.vu);movie.showModal();video.play().catch(()=>{})};byId('closeMovie').onclick=()=>movie.close();movie.onclose=()=>video.pause()}
+if(parent!==window&&document.referrer){byId('card').hidden=false;byId('card').onclick=()=>{if(localURL){message('Для ВК укажи публичный адрес GLB в Studio');return}parent.postMessage({type:'xyz-glb-card',url:sceneURL()},new URL(document.referrer).origin)}}
+const fire=document.createElement('iframe');fire.title='Экранный огонь';fire.style.cssText='position:absolute;inset:auto 0 0;width:100%;height:55%;border:0;pointer-events:none';fire.hidden=true;view.parentElement.append(fire);
+function fireSignal(){fire.contentWindow?.postMessage({type:'xyz-firebed-v54',running:fireOn,enabled:true},location.origin)}
+function setFire(on){fireOn=!!on;if(on&&!fire.hasAttribute('src'))fire.src='../v19/fire_canvas_v56.html';fire.hidden=!on;byId('fire35').setAttribute('aria-pressed',String(fireOn));if(fire.hasAttribute('src'))fireSignal()}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===fire.contentWindow&&e.data?.type==='xyz-firebed-ready-v54')fireSignal()});
+byId('fire35').onclick=()=>setFire(!fireOn);if(incoming35.fire)setFire(true);
 const storageKey='3xyz-glb-view:'+src;
 function capture(){
  const o=view.getCameraOrbit(),t=view.getCameraTarget();
@@ -60,13 +86,14 @@ function apply(a){
 }
 function sceneURL(){
  const u=new URL(location.href);u.searchParams.delete('studio');
- u.hash=new URLSearchParams({scene:JSON.stringify({view:capture(),points,fx:fx.value,duration},(k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)});return u.href;
+ u.hash=new URLSearchParams({scene:JSON.stringify({view:capture(),points,fx:fx.value,duration,axis:axis.value,playing:spinning,speed:spinSpeed,fire:fireOn,presentation},(k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)});return u.href;
 }
 const fx=byId('fx'),tour=byId('tour');
 function stop(){cancelAnimationFrame(frame);frame=0;tour.textContent='▶ TOUR ('+points.length+')'}
 function message(s){statusLine.textContent=s}
-byId('save').onclick=()=>{saved=capture();try{if(!localURL)localStorage.setItem(storageKey,JSON.stringify(saved))}catch{}message('Ракурс сохранён')};
-byId('home').onclick=()=>{stop();rotate(false);if(saved||homeView)apply(saved||homeView)};
+byId('save').onclick=()=>{saved=capture();savedAxis=axis.value;try{if(!localURL)localStorage.setItem(storageKey,JSON.stringify({view:saved,axis:savedAxis}))}catch{}message('Ракурс сохранён')};
+byId('home').onclick=()=>{stop();rotate(false);if(homeView){axis.value='Y';axis.onchange();apply(homeView)}};
+byId('recall').onclick=()=>{if(!saved){message('Сначала нажми «Запомнить вид»');return}stop();rotate(false);axis.value=savedAxis;axis.onchange();apply(saved)};
 byId('point').onclick=()=>{stop();if(points.length<100)points.push(capture());stop()};
 byId('undo').onclick=()=>{points.pop();stop()};
 tour.onclick=()=>{
@@ -88,7 +115,7 @@ function weather(ms){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||c
  weatherFrame=requestAnimationFrame(weather)}
 fx.onchange=()=>{cancelAnimationFrame(weatherFrame);ctx.clearRect(0,0,cv.width,cv.height);if(fx.value)weatherFrame=requestAnimationFrame(weather)};
 function readJSON(str){try{return JSON.parse(str)}catch{return null}}
-const cameraButtons=['save','home','play','point','undo','tour','share'];
+const cameraButtons=['recall','save','home','play','point','undo','tour','share'];
 function cameraReady(ok){for(const id of cameraButtons)byId(id).disabled=!ok||(id==='share'&&!!localURL)}
 cameraReady(false);
 view.addEventListener('error',()=>{stop();cameraReady(false)});
@@ -100,7 +127,7 @@ view.addEventListener('load',()=>{
  let data=scene;
  if(!data&&st&&Array.isArray(st.camera)&&st.camera.length===11&&st.camera.every(Number.isFinite)){const unit=homeView[2]/200,cam=p=>[p[3]*Math.PI/180,(90-p[4])*Math.PI/180,p[6]*unit,homeView[3]+(p[0]+p[7])*unit,homeView[4]+(p[1]+p[8])*unit,homeView[5]+(p[2]+p[9])*unit,homeView[6]];
  data={view:cam(st.camera),points:(Array.isArray(st.points)?st.points:[]).filter(Array.isArray).map(cam),duration:st.duration,fx:st.fx}}
- if(valid(data?.view))saved=data.view;else if(!localURL){try{const a=readJSON(localStorage.getItem(storageKey));if(valid(a))saved=a}catch{}}
- if(saved)apply(saved);points=(Array.isArray(data?.points)?data.points:[]).filter(valid).slice(0,100);duration=Math.max(.5,Math.min(60,Number(data?.duration)||4));fx.value=['snow','rain','flight'].includes(data?.fx)?data.fx:'';fx.onchange();stop();cameraReady(true)
+ if(valid(data?.view))saved=data.view;else if(!localURL){try{const a=readJSON(localStorage.getItem(storageKey));if(valid(a))saved=a;else if(valid(a?.view)){saved=a.view;savedAxis=Object.hasOwn(axes,a.axis)?a.axis:'Y'}}catch{}}
+ if(data)savedAxis=Object.hasOwn(axes,incoming35.axis)?incoming35.axis:'Y';axis.value=savedAxis;axis.onchange();if(saved)apply(saved);points=(Array.isArray(data?.points)?data.points:[]).filter(valid).slice(0,100);duration=Math.max(.5,Math.min(60,Number(data?.duration)||4));fx.value=['snow','rain','flight'].includes(data?.fx)?data.fx:'';fx.onchange();stop();cameraReady(true);spinSpeed=Math.max(.5,Math.min(60,Number(incoming35.speed)||15));if(!localURL&&incoming35.playing)rotate(true)
 });
-</script></html>
+</script><script src="../v19/viewer-screen-fx25.js"></script><script src="../v19/viewer-atmosphere-v72.js"></script><script src="../v19/viewer-starfield-v72.js"></script></html>
