@@ -2,8 +2,8 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#10131a;color:#eee;font:16px system-ui}main{height:100vh;height:100dvh;display:flex;flex-direction:column}header,nav{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}header{justify-content:space-between}model-viewer{flex:1;min-height:0;width:100%;background:radial-gradient(ellipse,#353940,#11151b 72%)}button,label{background:#252c37;color:white;border:1px solid #57616f;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit}label:focus-within{outline:2px solid white}input{position:absolute;width:1px;height:1px;opacity:0}output{color:#bcdaed}</style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js" onerror="document.querySelector('output').textContent='Не удалось загрузить движок. Обновите страницу.'"></script>
 <main><header><strong>3XyzMedia RGB Bridge™</strong><span>GLB · Пробная версия</span></header>
-<model-viewer id="view"  alt="Рубиновые часы Pink Floyd" camera-controls touch-action="pan-y" environment-image="neutral"></model-viewer>
-<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><button id="share">Скопировать ссылку</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><output role="status">Загрузка часов…</output></nav></main>
+<section style="position:relative;flex:1;min-height:0"><model-viewer style="height:100%" id="view"  alt="Рубиновые часы Pink Floyd" camera-controls touch-action="pan-y" environment-image="neutral"></model-viewer><canvas id="weather" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></section>
+<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><button id="save">Запомнить вид</button><button id="point">＋ Точка</button><button id="undo">Убрать точку</button><button id="tour">▶ TOUR</button><select id="fx" aria-label="Эффект"><option value="">FX выкл.</option><option value="snow">Снег</option><option value="rain">Дождь</option><option value="flight">Полёт звёзд</option></select><button id="share">Скопировать ссылку</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><output role="status">Загрузка часов…</output></nav></main>
 <script>
 const view=document.querySelector('model-viewer'), statusLine=document.querySelector('output'),play=document.querySelector('#play');
 let localURL='',name='Часы Pink Floyd';
@@ -20,8 +20,8 @@ if(src){view.src=src;view.alt=name}
 const share=document.querySelector('#share');
 share.disabled=!src;
 share.onclick=async()=>{
-  try{await navigator.clipboard.writeText(location.href);statusLine.textContent='Ссылка скопирована'}
-  catch{prompt('Скопируй ссылку на модель',location.href)}
+  try{await navigator.clipboard.writeText(sceneURL());statusLine.textContent='Ссылка скопирована'}
+  catch{prompt('Скопируй ссылку на модель',sceneURL())}
 };
 function rotate(on){view.autoRotate=on;play.textContent=on?'Ⅱ Пауза':'▶ Вращать';play.setAttribute('aria-pressed',String(on))}
 play.onclick=()=>rotate(!view.autoRotate);
@@ -29,4 +29,62 @@ document.querySelector('#home').onclick=()=>{rotate(false);view.cameraOrbit='0de
 view.addEventListener('load',()=>statusLine.textContent=name);
 view.addEventListener('error',()=>statusLine.textContent='Не удалось открыть GLB');
 document.querySelector('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(localURL)URL.revokeObjectURL(localURL);share.disabled=true;share.title="Для отправки модели нужна публичная HTTPS-ссылка";localURL=URL.createObjectURL(f);name=f.name;view.alt=name;view.src=localURL;rotate(false);statusLine.textContent='Загрузка…';e.target.value=''};
+
+const byId=id=>document.getElementById(id);
+let saved=null,points=[],duration=4,frame=0,homeView=null;
+const storageKey='3xyz-glb-view:'+src;
+function capture(){
+ const o=view.getCameraOrbit(),t=view.getCameraTarget();
+ return [o.theta-view.turntableRotation,o.phi,o.radius,t.x,t.y,t.z,view.getFieldOfView()];
+}
+function valid(a){return Array.isArray(a)&&a.length===7&&a.every(Number.isFinite)&&a[2]>0&&a[6]>0&&a[6]<180}
+function apply(a){
+ view.resetTurntableRotation();view.cameraOrbit=a[0]+'rad '+a[1]+'rad '+a[2]+'m';
+ view.cameraTarget=a.slice(3,6).map(n=>n+'m').join(' ');view.fieldOfView=a[6]+'deg';view.jumpCameraToGoal();
+}
+function sceneURL(){
+ const u=new URL(location.href);u.searchParams.delete('studio');
+ u.hash=new URLSearchParams({scene:JSON.stringify({view:capture(),points,fx:fx.value,duration},(k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)});return u.href;
+}
+const fx=byId('fx'),tour=byId('tour');
+function stop(){cancelAnimationFrame(frame);frame=0;tour.textContent='▶ TOUR ('+points.length+')'}
+function message(s){statusLine.textContent=s}
+byId('save').onclick=()=>{saved=capture();try{if(!localURL)localStorage.setItem(storageKey,JSON.stringify(saved))}catch{}message('Ракурс сохранён')};
+byId('home').onclick=()=>{stop();rotate(false);if(saved||homeView)apply(saved||homeView)};
+byId('point').onclick=()=>{stop();if(points.length<100)points.push(capture());stop()};
+byId('undo').onclick=()=>{points.pop();stop()};
+tour.onclick=()=>{
+ if(frame){stop();return}if(points.length<2){message('Добавь два ракурса кнопкой «＋ Точка»');return}
+ rotate(false);const start=performance.now();tour.textContent='Ⅱ TOUR';
+ function tick(now){const pos=Math.min(points.length-1,(now-start)/(duration*1000)),i=Math.min(points.length-2,Math.floor(pos)),a=points[i],b=points[i+1],t=pos-i,e=t*t*(3-2*t);
+ apply(a.map((x,j)=>x+(j===0?Math.atan2(Math.sin(b[j]-x),Math.cos(b[j]-x)):b[j]-x)*e));
+ if(pos>=points.length-1)stop();else frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick);
+};
+for(const event of ['pointerdown','wheel'])view.addEventListener(event,stop);
+play.addEventListener('click',stop);
+const cv=byId('weather'),ctx=cv.getContext('2d');let weatherFrame=0;
+const stars=Array.from({length:130},()=>[Math.random(),Math.random(),Math.random()]);
+function weather(ms){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ctx.clearRect(0,0,w,h);
+ const t=ms/1000;ctx.fillStyle='#fffd';ctx.strokeStyle='#c9e8ff99';
+ for(const [x,y,z] of stars){if(fx.value==='flight'){const k=.05+((y+t*.24)%1)**2*1.6;ctx.fillRect(w*(.5+Math.cos(x*6.283)*k),h*(.5+Math.sin(x*6.283)*k),1+k,1+k)}
+ else{const rain=fx.value==='rain',py=(y+t*(rain?.55:.09)*(1+z))%1*h,px=x*w+Math.sin(t+x*30)*6;if(rain){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-3,py+12);ctx.stroke()}else{ctx.beginPath();ctx.arc(px,py,1+z*2,0,Math.PI*2);ctx.fill()}}}
+ weatherFrame=requestAnimationFrame(weather)}
+fx.onchange=()=>{cancelAnimationFrame(weatherFrame);ctx.clearRect(0,0,cv.width,cv.height);if(fx.value)weatherFrame=requestAnimationFrame(weather)};
+function readJSON(str){try{return JSON.parse(str)}catch{return null}}
+const cameraButtons=['save','home','play','point','undo','tour','share'];
+function cameraReady(ok){for(const id of cameraButtons)byId(id).disabled=!ok||(id==='share'&&!!localURL)}
+cameraReady(false);
+view.addEventListener('error',()=>{stop();cameraReady(false)});
+byId('file').addEventListener('change',()=>{stop();cameraReady(false)});
+view.addEventListener('load',()=>{
+ stop();rotate(false);view.resetTurntableRotation();saved=null;points=[];duration=4;
+ view.cameraOrbit='0deg 75deg auto';view.cameraTarget='auto auto auto';view.fieldOfView='auto';view.jumpCameraToGoal();homeView=capture();
+ const hash=new URLSearchParams(location.hash.slice(1)),scene=localURL?null:readJSON(hash.get('scene')),st=localURL?null:readJSON(hash.get('studio'));
+ let data=scene;
+ if(!data&&st&&Array.isArray(st.camera)&&st.camera.length===11&&st.camera.every(Number.isFinite)){const unit=homeView[2]/200,cam=p=>[p[3]*Math.PI/180,(90-p[4])*Math.PI/180,p[6]*unit,homeView[3]+(p[0]+p[7])*unit,homeView[4]+(p[1]+p[8])*unit,homeView[5]+(p[2]+p[9])*unit,homeView[6]];
+ data={view:cam(st.camera),points:(Array.isArray(st.points)?st.points:[]).filter(Array.isArray).map(cam),duration:st.duration,fx:st.fx}}
+ if(valid(data?.view))saved=data.view;else if(!localURL){try{const a=readJSON(localStorage.getItem(storageKey));if(valid(a))saved=a}catch{}}
+ if(saved)apply(saved);points=(Array.isArray(data?.points)?data.points:[]).filter(valid).slice(0,100);duration=Math.max(.5,Math.min(60,Number(data?.duration)||4));fx.value=['snow','rain','flight'].includes(data?.fx)?data.fx:'';fx.onchange();stop();cameraReady(true)
+});
 </script></html>
