@@ -30,7 +30,7 @@ function spinStep(now){
  const elapsed=lastSpinTime===null?0:Math.min(now-lastSpinTime,100);
  lastSpinTime=now;
  const orbit=view.getCameraOrbit();
- const theta=orbit.theta+elapsed*spinSpeed*Math.PI/180000;
+ const theta=orbit.theta-elapsed*spinSpeed*Math.PI/180000;
  view.cameraOrbit=theta+'rad '+orbit.phi+'rad '+orbit.radius+'m';
  view.jumpCameraToGoal();
  spinFrame=requestAnimationFrame(spinStep);
