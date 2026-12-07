@@ -2,15 +2,31 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#10131a;color:#eee;font:16px system-ui}main{height:100vh;height:100dvh;display:flex;flex-direction:column}header,nav{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}header{justify-content:space-between}model-viewer{flex:1;min-height:0;width:100%;background:radial-gradient(ellipse,#353940,#11151b 72%)}button,label{background:#252c37;color:white;border:1px solid #57616f;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit}label:focus-within{outline:2px solid white}input{position:absolute;width:1px;height:1px;opacity:0}output{color:#bcdaed}</style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js" onerror="document.querySelector('output').textContent='Не удалось загрузить движок. Обновите страницу.'"></script>
 <main><header><strong>3XyzMedia RGB Bridge™</strong><span>GLB · Пробная версия</span></header>
-<model-viewer id="view" src="Cloc.glb" alt="Рубиновые часы Pink Floyd" camera-controls touch-action="pan-y" environment-image="neutral"></model-viewer>
-<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><output role="status">Загрузка часов…</output></nav></main>
+<model-viewer id="view"  alt="Рубиновые часы Pink Floyd" camera-controls touch-action="pan-y" environment-image="neutral"></model-viewer>
+<nav><button id="play" aria-pressed="false">▶ Вращать</button><button id="home">Домой</button><button id="share">Скопировать ссылку</button><label>Открыть GLB<input id="file" type="file" accept=".glb"></label><output role="status">Загрузка часов…</output></nav></main>
 <script>
 const view=document.querySelector('model-viewer'), statusLine=document.querySelector('output'),play=document.querySelector('#play');
 let localURL='',name='Часы Pink Floyd';
+const source=new URLSearchParams(location.search).get('model');
+let src='Cloc.glb';
+if(source){
+  try{
+    const url=new URL(source);
+    if(url.protocol!=='https:')throw Error();
+    src=url.href;name=url.pathname.split('/').pop()||'Модель GLB';
+  }catch{src='';statusLine.textContent='Нужна прямая HTTPS-ссылка на GLB'}
+}
+if(src){view.src=src;view.alt=name}
+const share=document.querySelector('#share');
+share.disabled=!src;
+share.onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);statusLine.textContent='Ссылка скопирована'}
+  catch{prompt('Скопируй ссылку на модель',location.href)}
+};
 function rotate(on){view.autoRotate=on;play.textContent=on?'Ⅱ Пауза':'▶ Вращать';play.setAttribute('aria-pressed',String(on))}
 play.onclick=()=>rotate(!view.autoRotate);
 document.querySelector('#home').onclick=()=>{rotate(false);view.cameraOrbit='0deg 75deg auto';view.cameraTarget='auto auto auto';view.fieldOfView='auto';view.jumpCameraToGoal()};
 view.addEventListener('load',()=>statusLine.textContent=name);
 view.addEventListener('error',()=>statusLine.textContent='Не удалось открыть GLB');
-document.querySelector('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(f);name=f.name;view.alt=name;view.src=localURL;rotate(false);statusLine.textContent='Загрузка…';e.target.value=''};
+document.querySelector('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(localURL)URL.revokeObjectURL(localURL);share.disabled=true;share.title="Для отправки модели нужна публичная HTTPS-ссылка";localURL=URL.createObjectURL(f);name=f.name;view.alt=name;view.src=localURL;rotate(false);statusLine.textContent='Загрузка…';e.target.value=''};
 </script></html>
