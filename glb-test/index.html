@@ -23,8 +23,24 @@ share.onclick=async()=>{
   try{await navigator.clipboard.writeText(sceneURL());statusLine.textContent='Ссылка скопирована'}
   catch{prompt('Скопируй ссылку на модель',sceneURL())}
 };
-function rotate(on){view.autoRotate=on;play.textContent=on?'Ⅱ Пауза':'▶ Вращать';play.setAttribute('aria-pressed',String(on))}
-play.onclick=()=>rotate(!view.autoRotate);
+let spinning=false, spinFrame=0, lastSpinTime=null;
+function spinStep(now){
+ if(!spinning)return;
+ const elapsed=lastSpinTime===null?0:Math.min(now-lastSpinTime,100);
+ lastSpinTime=now;
+ const orbit=view.getCameraOrbit();
+ const theta=orbit.theta+elapsed*Math.PI/12000;
+ view.cameraOrbit=theta+'rad '+orbit.phi+'rad '+orbit.radius+'m';
+ view.jumpCameraToGoal();
+ spinFrame=requestAnimationFrame(spinStep);
+}
+function rotate(on){
+ cancelAnimationFrame(spinFrame);lastSpinTime=null;spinning=on;
+ play.textContent=on?'Ⅱ Пауза':'▶ Вращать';play.setAttribute('aria-pressed',String(on));
+ if(on)spinFrame=requestAnimationFrame(spinStep);
+}
+play.onclick=()=>rotate(!spinning);
+for(const event of ['pointerdown','wheel'])view.addEventListener(event,()=>rotate(false));
 document.querySelector('#home').onclick=()=>{rotate(false);view.cameraOrbit='0deg 75deg auto';view.cameraTarget='auto auto auto';view.fieldOfView='auto';view.jumpCameraToGoal()};
 view.addEventListener('load',()=>statusLine.textContent=name);
 view.addEventListener('error',()=>statusLine.textContent='Не удалось открыть GLB');
