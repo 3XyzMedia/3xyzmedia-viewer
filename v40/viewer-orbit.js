@@ -151,7 +151,7 @@ function interrupt(){stopTour()}
 surface.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();interrupt();pointers.set(ev.pointerId,point(ev));try{surface.setPointerCapture(ev.pointerId)}catch{}begin()});
 surface.addEventListener('pointermove',ev=>{if(!pointers.has(ev.pointerId))return;ev.preventDefault();ev.stopPropagation();pointers.set(ev.pointerId,point(ev));if(pointers.size>1){const m=metrics();if(!gest||gest.type!=='pinch')begin();if(!gest||!m)return;camera.d=zoomDistance(gest.camD*Math.max(.001,gest.span)/Math.max(.001,m.span));const c=camMath();const ss=Math.max(.00001,gest.camD*.0024),dx=m.cx-gest.cx,dy=m.cy-gest.cy;camera.m=gest.pan.map((v,i)=>v+[c.right.x,c.right.y,c.right.z][i]*dx*ss+[c.up.x,c.up.y,c.up.z][i]*(-dy*ss));render();return}
  if(!gest||gest.type==='pinch')begin();if(!gest)return;const dx=ev.clientX-gest.x,dy=ev.clientY-gest.y;
- if(gest.type==='orbit'){camera.o[0]=gest.o[0]+(mesh36?-dx:dx)*.32;camera.o[1]=limit(gest.o[1]-dy*.24,-179,179)}
+ if(gest.type==='orbit'){camera.o[0]=gest.o[0]+(mesh36?-dx:dx)*.32;camera.o[1]=limit(gest.o[1]+(mesh36?dy:-dy)*.24,-179,179)}
  else if(gest.type==='roll'){camera.o[2]=gest.o[2]+dx*.3}
  else if(gest.type==='pan'){const c=camMath(),scale=Math.max(.00001,camera.d*.0024);camera.m=gest.pan.map((v,i)=>v+[c.right.x,c.right.y,c.right.z][i]*dx*scale+[c.up.x,c.up.y,c.up.z][i]*(-dy*scale))}render()});
 function end(ev){if(!pointers.has(ev.pointerId))return;ev.preventDefault();pointers.delete(ev.pointerId);begin()}
