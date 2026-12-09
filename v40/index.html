@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><base href="../v19/">
-<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v40/mesh-fx.js"}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v40/mesh-fx44.js"}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b12"><meta name="description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
 <meta property="og:title" content="3XyzMedia RGB Bridge™ — From Geometry to Gaussian Reality">
 <meta property="og:description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
@@ -89,10 +89,11 @@
 <script src="xyz-video-window23.js?v=23" defer></script><script>
 window.addEventListener('mesh-fx-ready',()=>{
  const viewer=window.XYZViewer, state=viewer.state, q=viewer.params;
- const names={1:'burst',4:'rainbow',6:'fire'};
+ const names={1:'burst',2:'vortex',3:'unveil',4:'rainbow',5:'spiral',6:'fire'};
  let activeId=1;
  const enabled=()=>document.getElementById('fxToggle').getAttribute('aria-pressed')!=='false';
  window.meshControl40=id=>{
+   const keys={gpuZoom:'g57Zoom',gpuModelRadius:'g67ModelRadius',gpuBurstPower:'g67ModelPower'};if(keys[id]&&q.has(keys[id]))return Number(q.get(keys[id]));
    const settings=state.fxSettings?.[activeId]||{};
    if(id.startsWith('gpu57')){const key='g57'+id.slice(5);return q.has(key)?Number(q.get(key)):undefined}
    return ({fxPower26:settings.power,fxRadius26:settings.radius,fxSpeed27:settings.speed,burstSize39:state.burstSize39,fxHeight34:state.eh,fxAnchor45:state.eo})[id];
