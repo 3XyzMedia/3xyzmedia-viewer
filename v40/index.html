@@ -27,7 +27,7 @@
   <button type="button" class="tool play" id="play" aria-label="Включить вращение">▶ PLAY</button>
   <button type="button" class="tool" id="home" title="Домой">⌂</button>
   <button type="button" class="tool" id="fxToggle" title="Экранные эффекты" aria-pressed="true">FX ON</button>
-<button type="button" class="tool" id="bam45" hidden title="Превратить модель в надпись">LABEL</button>
+
   <button type="button" class="tool" id="fxLaunch" title="Запустить выбранный автором эффект" hidden>✨ FX</button>
   <button type="button" class="tool" id="tour" hidden>🎬 TOUR</button>
   <button type="button" class="tool" id="video" hidden>▣ VIDEO</button>
@@ -77,7 +77,7 @@
 <script src="xyz-fire-anchor20.js?v=30" defer></script>
 <script src="xyz-lod-core16.js?v=15" defer></script>
 <script src="../v40/viewer-orbit43.js" defer></script>
-<script src="fx-buttons.js?v=29" defer></script>
+<script src="../v40/fx-buttons48.js" defer></script>
 <script src="../v40/xyz-letter46.js" defer></script>
 <script src="viewer-experience.js?v=31" defer></script>
 <script src="viewer-screen-fx25.js" defer></script>
@@ -93,10 +93,6 @@ window.addEventListener('mesh-fx-ready',()=>{
  const names={1:'burst',2:'vortex',3:'unveil',4:'rainbow',5:'spiral',6:'fire'};
  let activeId=1;
  const enabled=()=>document.getElementById('fxToggle').getAttribute('aria-pressed')!=='false';
- const bam=document.getElementById('bam45');
- const selected=q.get('labelfx')||(q.get('gpu20k')==='1'||!q.has('model')?'gpu20k':'none');
- bam.hidden=selected!=='gpu20k';
- bam.onclick=()=>{if(enabled())window.meshFX37.start('morph')};
  window.meshControl40=id=>{
    const keys={gpuZoom:'g57Zoom',gpuModelRadius:'g67ModelRadius',gpuBurstPower:'g67ModelPower'};if(keys[id]&&q.has(keys[id]))return Number(q.get(keys[id]));
    const settings=state.fxSettings?.[activeId]||{};
@@ -106,6 +102,7 @@ window.addEventListener('mesh-fx-ready',()=>{
  const original=window.xyzViewPlayFX;
  window.xyzViewPlayFX=id=>{
    activeId=Number(id??state.em??1);
+   if(activeId===8){if(enabled())window.meshFX37.start('morph');return}
    if(activeId===7){
      if(!enabled())return;
      window.meshFX37.stop();
