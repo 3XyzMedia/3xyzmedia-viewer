@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><base href="../v19/">
-<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v40/mesh-fx44.js"}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v40/mesh-fx45.js"}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b12"><meta name="description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
 <meta property="og:title" content="3XyzMedia RGB Bridge™ — From Geometry to Gaussian Reality">
 <meta property="og:description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
@@ -27,6 +27,7 @@
   <button type="button" class="tool play" id="play" aria-label="Включить вращение">▶ PLAY</button>
   <button type="button" class="tool" id="home" title="Домой">⌂</button>
   <button type="button" class="tool" id="fxToggle" title="Экранные эффекты" aria-pressed="true">FX ON</button>
+<button type="button" class="tool" id="bam45" hidden title="Превратить модель в надпись">БАЦ!</button>
   <button type="button" class="tool" id="fxLaunch" title="Запустить выбранный автором эффект" hidden>✨ FX</button>
   <button type="button" class="tool" id="tour" hidden>🎬 TOUR</button>
   <button type="button" class="tool" id="video" hidden>▣ VIDEO</button>
@@ -92,6 +93,10 @@ window.addEventListener('mesh-fx-ready',()=>{
  const names={1:'burst',2:'vortex',3:'unveil',4:'rainbow',5:'spiral',6:'fire'};
  let activeId=1;
  const enabled=()=>document.getElementById('fxToggle').getAttribute('aria-pressed')!=='false';
+ const bam=document.getElementById('bam45');
+ const selected=q.get('labelfx')||(q.get('gpu20k')==='1'||!q.has('model')?'gpu20k':'none');
+ bam.hidden=selected!=='gpu20k';
+ bam.onclick=()=>{if(enabled())window.meshFX37.start('morph')};
  window.meshControl40=id=>{
    const keys={gpuZoom:'g57Zoom',gpuModelRadius:'g67ModelRadius',gpuBurstPower:'g67ModelPower'};if(keys[id]&&q.has(keys[id]))return Number(q.get(keys[id]));
    const settings=state.fxSettings?.[activeId]||{};
