@@ -1,4 +1,4 @@
-import {meshFX as particles} from '../v40/mesh-fx47.js';
+import {meshFX as particles} from './mesh-fx52.js';
 import {installClock} from './clock49.js';
 export function meshFX(root, parent, render, label){
  const clock=installClock(root,render);

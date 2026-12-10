@@ -16,8 +16,8 @@ export function installClock(root,render){
  float radius=length(clkPos.xy);
  float ring=smoothstep(.161,.174,radius), angle=atan(clkPos.y,clkPos.x);
  float pits=fract(sin(dot(floor(clkPos.xy*1200.),vec2(12.9898,78.233)))*43758.5453);
- float wear=clk_age*ring*smoothstep(.27,.75,pits+.32*sin(angle*13.));
- outgoingLight=mix(outgoingLight,outgoingLight*.3+vec3(.16,.045,.009)*pits,wear*.9);
+ float wear=clk_age*(.42+.58*smoothstep(.18,.79,pits+.24*sin(angle*13.)));
+ outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.299,.587,.114)))*vec3(.66,.44,.28)+vec3(.14,.071,.029)*pits,wear*.9);
  outgoingLight+=clk_shine*ring*pow(max(0.,cos(angle-clk_t*.8)),85.)*vec3(1.,.86,.75);
  float spot=exp(-85.*dot(vViewPosition.xy/max(abs(vViewPosition.z),.001)-vec2(.16*sin(clk_t*.6),.12*cos(clk_t*.6)),vViewPosition.xy/max(abs(vViewPosition.z),.001)-vec2(.16*sin(clk_t*.6),.12*cos(clk_t*.6))));
  outgoingLight*=mix(1.,.22+1.6*spot,clk_spot);
