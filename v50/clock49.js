@@ -63,7 +63,7 @@ for(const side of [1,-1]){
   const date=new Date(),sec=date.getSeconds()+date.getMilliseconds()/1000,min=date.getMinutes()+sec/60,hour=date.getHours()%12+min/60;
   const phase=Math.min(1,Math.max(0,(now-startTime)/2200)),sm=phase*phase*(3-2*phase);
   for(const [idx,h] of hands.entries()){
-   if(busy)continue;
+   if(busy && particleFX.mode !== 'fire')continue;
    if(active&&opts[11]){const goal=-h.side*2*Math.PI*({second:sec/60,minute:min/60,hour:hour/12}[h.type]);
     const origin=from[idx]??h.start;const travel=((h.side*(origin-goal))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
     h.o.rotation.z=phase===1?goal:origin-h.side*travel*sm;
