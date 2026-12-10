@@ -8,7 +8,7 @@ An independent research and development project bridging engineering geometry, g
 
 Research directions: RGB preservation, coordinate precision, LAS/PLY workflows, Gaussian generation, large point cloud optimization and browser-based visualization on desktop and mobile devices.
 
-[Explore the live 3D demonstration](https://3xyzmedia.github.io/3xyzmedia-viewer/)
+[Часы Pink Floyd · GLB](https://3xyzmedia.github.io/3xyzmedia-viewer/cards/scene-20261210220907-3c1ddeba.html) · [Buity · Gaussian](https://3xyzmedia.github.io/3xyzmedia-viewer/cards/buity-original.html) · [Каталог карточек](cards/README.md)
 
 ## О проекте
 
