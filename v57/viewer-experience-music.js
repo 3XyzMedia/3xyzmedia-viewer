@@ -64,9 +64,10 @@ function startMusic(){
  pending=true;
  Promise.resolve(audio.play()).catch(()=>{}).finally(()=>{pending=false;updateMusic()});
 }
-// Early Midnight presets serialized ma=0 even though Studio had no gesture switch.
+// The old Midnight Studio preset saved ma=0 even after authors enabled
+// and selected a different track. An explicit modern preference takes priority.
 const legacyMidnight = /\/v56\/Midnight_Room_FIX56\.glb$/i.test(q.get('model')||'') &&
- /\/The%20Ticking%20Clock\.mp3$/i.test(musicURL);
+ !!st.me && !!safeMusic(st.mp);
 const gestureEnabled=typeof st.musicGesture==='boolean'?st.musicGesture:
  legacyMidnight||(st.ma!==0&&st.ma!==false);
 function gesture(ev){
