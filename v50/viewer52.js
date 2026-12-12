@@ -105,7 +105,7 @@ window.xyzViewerLoaded=function(){
  if(!sceneComplete){sceneComplete=true;requestAnimationFrame(()=>{
    if(engine){setupEngine();window.dispatchEvent(new Event('xyz-viewer-configured'));}
  });}
- if(first&&shared.b&&!playing)togglePlay();window.dispatchEvent(new Event('xyz-viewer-loaded'));clearInterval(meter);$('percent').textContent='100%';$('fill').style.width='100%';$('phase').textContent='Модель готова';setTimeout(()=>$('loading').classList.add('done'),Math.max(500,2500-performance.now()));
+ if(first&&shared.b&&!playing)togglePlay();window.dispatchEvent(new Event('xyz-viewer-loaded'));clearInterval(meter);$('percent').textContent='100%';$('fill').style.width='100%';$('phase').textContent='Модель готова';if(mesh36)$('loading').classList.add('done');else setTimeout(()=>$('loading').classList.add('done'),Math.max(500,2500-performance.now()));
 };
 window.xyzViewerError=function(){clearInterval(meter);showError('Не удалось загрузить модель или сцену. Проверьте ссылку PLY.');};
 window.xyz70LoaderDone=()=>window.xyzViewerLoaded?.();window.xyz70LoaderError=()=>window.xyzViewerError?.();
@@ -188,6 +188,9 @@ if(videoSrc&&shared.vo&&qs.get('videoui')!=='0'){
 }
                                                                                     
 function injectRuntime(){const script=document.createElement('script');script.src='./krpano.js';script.onload=loadKrpano;script.onerror=()=>showError('krpano.js недоступен.');document.head.appendChild(script)}
-if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>m.openMesh(mesh36,$('pano'),()=>({...camMath(),axis:camera.u}))).then(draw=>{drawMesh36=draw;window.xyzViewerLoaded()}).catch(e=>{clearInterval(meter);showError('GLB: '+e.message)})}else injectRuntime();
+if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>{
+ $('phase').textContent='Загрузка GLB…';
+ return m.openMesh(mesh36,$('pano'),()=>({...camMath(),axis:camera.u}));
+}).then(draw=>{drawMesh36=draw;window.xyzViewerLoaded()}).catch(e=>{clearInterval(meter);showError('GLB: '+e.message)})}else injectRuntime();
 })();
 

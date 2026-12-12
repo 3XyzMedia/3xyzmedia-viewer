@@ -36,10 +36,11 @@
 <button class="logo" type="button" id="brand" aria-expanded="false" title="3XyzMedia — раскрыть рамку / LABEL">3XyzMedia RGB Bridge™<span class="brandSub">Каждый объект начинается с цвета…</span><span class="brandContact">Contact: ✉ xyzmedia3@yandex.ru</span></button>
 <div id="loading" role="status" aria-live="polite"><img class="splash52" hidden alt=""><div class="intro52" hidden></div><script>(()=>{
  window.meshLoad52=ev=>{
- const pct=ev.total?Math.min(99,Math.floor(100*ev.loaded/ev.total)):null;
+ const total=ev.total>0?ev.total:0;
+ const pct=total?Math.min(99,Math.floor(100*ev.loaded/total)):null;
  document.getElementById('fill').style.width=pct===null?'':pct+'%';
  document.getElementById('percent').textContent=pct===null?(ev.loaded/1048576).toFixed(1)+' МБ':pct+'%';
- document.getElementById('phase').textContent=ev.total&&ev.loaded>=ev.total?'Подготовка модели…':'Загрузка GLB…';
+ document.getElementById('phase').textContent=total&&ev.loaded>=total?'Готовим сцену…':'Загрузка GLB…';
  };
  const host=document.currentScript.parentElement,img=host.querySelector('img'),intro=host.querySelector('.intro52');
  const q=new URLSearchParams(location.search),ref=new URL(document.referrer||location.href);
@@ -53,7 +54,22 @@
  })()</script><div class="loader">
   <strong>3XyzMedia RGB Bridge™</strong><span>Loading 3D Gaussian Splatting Viewer…</span>
   <b id="percent">0%</b><div class="bar"><div id="fill"></div></div>
-  <small id="phase">Подключение 3D-движка…</small>
+  <small id="phase">Подключение 3D-движка…</small><script>(()=> {
+   const model=new URLSearchParams(location.search).get('model');
+   let isGLB;
+   try {
+    const url=new URL(model||'Cloc.glb','https://raw.githubusercontent.com/3XyzMedia/3d-models/main/model/');
+    isGLB=url.protocol==='https:'&&/\.glb$/i.test(url.pathname);
+   }catch{return}
+   if(!isGLB)return;
+   document.getElementById('percent').textContent='…';
+   for(const module of ['mesh52.js','clock-fx.js']){
+    const preload=document.createElement('link');
+    preload.rel='modulepreload';
+    preload.href='../v50/'+module;
+    document.head.append(preload);
+   }
+  })()</script>
 </div></div>
 <div id="message" role="alert" hidden></div>
 <div id="help" class="hidden" aria-label="Информация о Viewer">1 палец / ЛКМ — вращение<br>2 пальца — zoom + перемещение · колесо — zoom<br>ПКМ/MMB — pan · Shift+ЛКМ — roll<br>PLAY — вращение · ⌂ — домой · ▶/Ⅱ MP3 — музыка<br>🎬 TOUR — пройти сохранённый маршрут · ▣ VIDEO — плавающее MP4<br>✨ FX — запустить выбранный автором эффект · ⚛ LAB — эффекты просмотра<br>3XyzMedia RGB Bridge™ — запуск авторского LABEL по нажатию на рамку</div>
@@ -101,7 +117,7 @@ function bindVideoMusic52(video,music){
 bindVideoMusic52(document.getElementById('player'),document.getElementById('viewerAudio'));</script>
 <script src="xyz-fire-anchor20.js?v=30" defer></script>
 <script src="xyz-lod-core16.js?v=15" defer></script>
-<script src="../v50/viewer52.js?v=touch-pan" defer></script>
+<script src="../v50/viewer52.js?v=loading-fix" defer></script>
 <script src="../v50/fx-buttons.js" defer></script>
 <script src="../v40/xyz-letter46.js" defer></script>
 <script src="viewer-experience.js?v=31" defer></script>
