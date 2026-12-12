@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru"><head><base href="../v19/">
+<script type="importmap">{"imports":{"../v50/clock-fx.js":"../v60/clock-fx.js"}}</script><script>if(!location.search)location.replace("../v60/?model=https://3xyzmedia.github.io/3xyzmedia-viewer/v56/Midnight_Room_FIX56.glb&fxui=1&v=jeyJwIjogWzAsIC0yLCAwXSwgIm0iOiBbMCwgMCwgMF0sICJvIjogWy00LCA5LCAwXSwgImQiOiA5NSwgInUiOiAiWSIsICJlZiI6IDEsICJmeEJ1dHRvbnMiOiBbMTksIDExLCA2LCAyMCwgMjFdLCAiY2xvY2siOiB7IjExIjogdHJ1ZSwgInJvb21GaXJlIjogdHJ1ZX0sICJtcCI6ICJodHRwczovLzN4eXptZWRpYS5naXRodWIuaW8vM3h5em1lZGlhLXZpZXdlci9hc3NldHMvbXVzaWMvVGhlJTIwVGlja2luZyUyMENsb2NrLm1wMyIsICJtZSI6IDEsICJtdiI6IDY1LCAibWEiOiAwfQ")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b12"><meta name="description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
+<meta property="og:title" content="3XyzMedia RGB Bridge™ — From Geometry to Gaussian Reality">
+<meta property="og:description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://3xyzmedia.github.io/3xyzmedia-viewer/">
+<title>3XyzMedia RGB Bridge™</title>
+<link rel="stylesheet" href="viewer.css?v=15" />
+<style>#videoFloat,#videoBox{z-index:1000002!important}#videoDrag,#videoDrag22{display:flex;align-items:center;gap:8px;min-height:42px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#affff2;font:12px Arial}#videoDrag span,#videoDrag22 span{flex:1}#videoDrag button,#videoDrag22 button{flex:none;min-width:30px;min-height:30px}#videoDrag.dragging-video,#videoDrag22.dragging-video{cursor:grabbing}#videoFloat.video-expanded52 #videoDrag{cursor:default}</style><style>
+#videoMobileControls{gap:4px;align-items:center;padding:3px 0 0}
+#videoMobileControls button{flex:none;min-width:36px;min-height:36px;padding:4px;border:1px solid #456;border-radius:6px;background:#123;color:white}
+#videoMobileSeek{min-width:0;flex:1;width:50px;margin:0;touch-action:pan-x}
+#videoFloat.video-compact23,#videoBox.video-compact23{width:min(220px,58vw)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;height:auto!important;padding:4px!important;border-radius:9px!important;overflow:hidden}
+#videoFloat.video-compact23 video,#videoBox.video-compact23 video{display:block;width:100%!important;height:auto!important;aspect-ratio:16/9;max-height:min(140px,30dvh)!important;object-fit:contain!important;background:#000}
+.video-compact23 #videoDrag,.video-compact23 #videoDrag22{font-size:10px!important;min-height:32px!important;padding:0 2px!important;gap:3px!important}
+.video-compact23 #videoDrag button,.video-compact23 #videoDrag22 button{min-height:30px!important;min-width:30px!important;padding:2px!important}
+.video-compact23 #videoExpand52{display:none!important}
+</style><style>#loading{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px;box-sizing:border-box}#loading .splash52{max-width:min(90vw,760px);max-height:46vh;object-fit:contain;border-radius:10px}#loading .intro52{text-align:center;max-width:min(85vw,660px);color:#e5f6ff;overflow-wrap:anywhere}</style></head><body>
+<nav id="fxShortcuts" class="fx-shortcuts" aria-label="Эффекты сцены" hidden></nav><div id="pano" aria-label="Просмотр 3D Gaussian Splat модели"></div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<canvas id="experienceCanvas" aria-hidden="true"></canvas>
+<div id="surface" role="region" aria-label="Вращайте модель мышью или одним пальцем. Масштаб двумя пальцами или колесом."></div>
+<nav class="toolbar" id="toolbar" aria-label="Просмотр 3XyzMedia">
+  <button type="button" class="tool" id="axes" title="Показать WORLD XYZ">XYZ</button>
+  <button type="button" class="tool play" id="play" aria-label="Включить вращение">▶ PLAY</button>
+  <button type="button" class="tool" id="home" title="Домой">⌂</button>
+  <button type="button" class="tool" id="fxToggle" title="Экранные эффекты" aria-pressed="true">FX ON</button>
+
+  <button type="button" class="tool" id="fxLaunch" title="Запустить выбранный автором эффект" hidden>✨ FX</button>
+  <button type="button" class="tool" id="tour" hidden>🎬 TOUR</button>
+  <button type="button" class="tool" id="video" hidden>▣ VIDEO</button>
+  <button type="button" class="tool" id="mp3" title="Музыка">▶/ MP3</button>
+<button id="meshOpen37" class="tool" hidden>FX меша</button></nav>
+<button class="logo" type="button" id="brand" aria-expanded="false" title="3XyzMedia — раскрыть рамку / LABEL">3XyzMedia RGB Bridge™<span class="brandSub">Каждый объект начинается с цвета…</span><span class="brandContact">Contact: ✉ xyzmedia3@yandex.ru</span></button>
+<div id="loading" role="status" aria-live="polite"><img class="splash52" hidden alt=""><div class="intro52" hidden></div><script>(()=>{
+ window.meshLoad52=ev=>{
+ const pct=ev.total?Math.min(99,Math.floor(100*ev.loaded/ev.total)):null;
+ document.getElementById('fill').style.width=pct===null?'':pct+'%';
+ document.getElementById('percent').textContent=pct===null?(ev.loaded/1048576).toFixed(1)+' МБ':pct+'%';
+ document.getElementById('phase').textContent=ev.total&&ev.loaded>=ev.total?'Подготовка модели…':'Загрузка GLB…';
+ };
+ const host=document.currentScript.parentElement,img=host.querySelector('img'),intro=host.querySelector('.intro52');
+ const q=new URLSearchParams(location.search),ref=new URL(document.referrer||location.href);
+ const match=ref.origin===location.origin&&ref.pathname.match(/^\/3xyzmedia-viewer\/cards\/([a-z0-9-]+)\.html$/);
+ const id=q.get('card')||(match&&match[1]);const valid=id&&/^[a-z0-9-]{1,90}$/.test(id);
+ const src=valid?'https://3xyzmedia.github.io/3xyzmedia-viewer/cards/'+id+'.jpg':(/Prism_Clock/i.test(q.get('model')||'')?'../cards/scene-20261210214223-d5e9cc26.jpg':'');
+ if(src){img.onload=()=>img.hidden=false;img.src=src}
+ function caption(a,b){intro.textContent=[a,b&&b!==a?b:''].filter(Boolean).join(' · ');intro.hidden=!intro.textContent}
+ caption(q.get('caption'),q.get('intro'));
+ if(valid&&intro.hidden&&match)fetch(ref.href).then(r=>r.text()).then(html=>{const doc=new DOMParser().parseFromString(html,'text/html');caption(doc.querySelector('meta[property="og:title"]')?.content,doc.querySelector('meta[property="og:description"]')?.content)}).catch(()=>{});
+ })()</script><div class="loader">
+  <strong>3XyzMedia RGB Bridge™</strong><span>Loading 3D Gaussian Splatting Viewer…</span>
+  <b id="percent">0%</b><div class="bar"><div id="fill"></div></div>
+  <small id="phase">Подключение 3D-движка…</small>
+</div></div>
+<div id="message" role="alert" hidden></div>
+<div id="help" class="hidden" aria-label="Информация о Viewer">1 палец / ЛКМ — вращение<br>2 пальца — zoom + перемещение · колесо — zoom<br>ПКМ/MMB — pan · Shift+ЛКМ — roll<br>PLAY — вращение · ⌂ — домой · ▶/Ⅱ MP3 — музыка<br>🎬 TOUR — пройти сохранённый маршрут · ▣ VIDEO — плавающее MP4<br>✨ FX — запустить выбранный автором эффект · ⚛ LAB — эффекты просмотра<br>3XyzMedia RGB Bridge™ — запуск авторского LABEL по нажатию на рамку</div>
+<button id="helpToggle" type="button" title="Информация / подсказки" aria-expanded="false">i</button>
+<div class="fx-bottom" id="fxBottom">
+ <button type="button" id="burst" title="Запустить эффект из SHARE" hidden>✨ FX</button>
+ <button type="button" id="lab" title="Доступные эффекты просмотра" hidden>⚛ LAB</button>
+</div>
+<div id="fxChoices" hidden aria-label="Эффекты просмотра">
+ <strong>⚛ Gaussian FX</strong><button type="button" id="closeFxChoices" title="Закрыть">×</button>
+ <div class="choices">
+  <button type="button" data-view-fxmode="1">💥 BURST</button>
+  <button type="button" data-view-fxmode="2">🌀 VORTEX</button>
+  <button type="button" data-view-fxmode="5">🌪 SPIRAL</button>
+  <fieldset><legend>Слои огня</legend>
+<label><input type="checkbox" id="fireScreen17"> Экранное пламя</label>
+<label><input type="checkbox" id="fireAttached17"> Пламя у модели</label>
+<label><input type="checkbox" id="fireModel17"> Горит сама модель</label>
+<label>Ось пламени <select id="fireAxis17"><option>Z</option><option>-Z</option><option>Y</option><option>-Y</option><option>X</option><option>-X</option></select></label></fieldset>
+  <button type="button" data-view-fxmode="6">🔥 FIRE</button>
+  <button type="button" data-view-fxmode="3">✨ UNVEIL</button>
+  <button type="button" data-view-fxmode="4">🌈 RAINBOW</button>
+  <button type="button" data-view-fxmode="7">💥 XYZ BURST</button>
+ </div>
+</div>
+<canvas id="axesCanvas" width="132" height="132" aria-hidden="true"></canvas>
+<div class="hint" id="hint">
+ <span class="hintDesktop">🖱️ ЛКМ — вращение · ПКМ — перемещение · Shift+ЛКМ — наклон</span>
+ <span class="hintMobile" aria-label="Один палец — вращение, два пальца — масштаб и перемещение; полная версия на ПК">
+  <span class="hintGestures">☝️ Вращение · ✌️ Масштаб/сдвиг ·</span>
+  <span class="hintTinyGestures">☝️ Вращ. · ✌️ Масштаб ·</span>
+  <span class="hintFullGroup"><svg class="wiredMousePc" viewBox="0 0 66 28" width="52" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="29" height="18" rx="2.3"/><path d="M16.5 22v3M10 25h13"/><g transform="rotate(-22 49 16)"><ellipse cx="49" cy="16" rx="7" ry="10"/><path d="M49 6v7M46 12h6"/></g><path d="M46.5 5C43 1 49-1 54 2"/></g></svg><span class="hintFull">Full</span></span>
+ </span>
+</div>
+<div id="videoBox" hidden><div id="videoDrag22" title="Потяни за эту полоску"><span>⠿ Перетащить VIDEO</span><button id="closeVideo" title="Закрыть видео">✕</button></div><video id="player" controls playsinline preload="none"></video></div>
+<audio id="viewerAudio" preload="none" loop playsinline></audio><script>
+function bindVideoMusic52(video,music){
+ let resume=false;
+ function suspend(){if(!video.paused&&!music.paused){resume=true;music.pause()}}
+ function restore(){if(!resume)return;resume=false;music.play().catch(()=>{})}
+ video.addEventListener('play',suspend);video.addEventListener('playing',suspend);
+ music.addEventListener('play',suspend);
+ for(const event of ['pause','ended','error','emptied'])video.addEventListener(event,()=>{if(video.paused||video.ended||video.error)restore()});
+}
+bindVideoMusic52(document.getElementById('player'),document.getElementById('viewerAudio'));</script>
+<script src="xyz-fire-anchor20.js?v=30" defer></script>
+<script src="xyz-lod-core16.js?v=15" defer></script>
+<script src="../v60/viewer55.js" defer></script>
+<script src="../v60/fx-buttons.js" defer></script>
+<script src="../v40/xyz-letter46.js" defer></script>
+<script src="../v60/viewer-experience-music.js?v=1" defer></script>
+<script src="viewer-screen-fx25.js" defer></script>
+<script src="viewer-atmosphere-v72.js?v=25" defer></script>
+<script src="viewer-starfield-v72.js?v=15" defer></script>
+<script src="viewer-20k.js?v=26" defer></script>
+<script src="viewer-v72-controls.js?v=15" defer></script>
+<script src="viewer-fire-v72.js?v=15" defer></script>
+<script src="xyz-native-fire16.js?v=15" defer></script>
+<script src="xyz-video-window23.js?v=23" defer></script><script>
+window.addEventListener('mesh-fx-ready',()=>{
+ const viewer=window.XYZViewer, state=viewer.state, q=viewer.params;
+ window.clockCamera49={math:viewer.getCameraMath,pose:()=>{const c=viewer.getCamera();return {p:c.p.map((x,i)=>x+c.m[i]),o:[...c.o],d:c.d}},focus:v=>{const c=viewer.getCamera();c.p=[...v.p];c.m=[0,0,0];c.o=[...v.o];c.d=v.d;viewer.render()},pause:()=>{if(viewer.playState())document.getElementById("play").click();if(viewer.tourState())document.getElementById("tour").click()},busy:()=>viewer.playState()||viewer.tourState(),get:()=>{const c=viewer.getCamera();return [c.o[0],c.o[1],c.d]},set:v=>{const c=viewer.getCamera();c.o[0]=v[0];c.o[1]=v[1];c.d=viewer.zoomDistance(v[2]);viewer.render()}};
+ window.clock49?.apply(state.clock);
+ document.getElementById('fxToggle').addEventListener('click',()=>window.clock49?.refresh());
+ const names={1:'burst',2:'vortex',3:'unveil',4:'rainbow',5:'spiral',6:'fire'};
+ let activeId=1;
+ const enabled=()=>document.getElementById('fxToggle').getAttribute('aria-pressed')!=='false';
+ window.meshControl40=id=>{
+   const keys={gpuZoom:'g57Zoom',gpuModelRadius:'g67ModelRadius',gpuBurstPower:'g67ModelPower'};if(keys[id]&&q.has(keys[id]))return Number(q.get(keys[id]));
+   const settings=state.fxSettings?.[activeId]||{};
+   if(id.startsWith('gpu57')){const key='g57'+id.slice(5);return q.has(key)?Number(q.get(key)):undefined}
+   return ({fxPower26:settings.power,fxRadius26:settings.radius,fxSpeed27:settings.speed,burstSize39:state.burstSize39,fxHeight34:state.eh,fxAnchor45:state.eo})[id];
+ };
+ const original=window.xyzViewPlayFX;
+ window.xyzViewPlayFX=id=>{
+   activeId=Number(id??state.em??1);
+   if(activeId>=9&&window.clock49){if(enabled())window.clock49.toggle(activeId);return}
+   if(activeId===8){if(enabled())window.meshFX37.start('morph');return}
+   if(activeId===7){
+     if(!enabled())return;
+     window.meshFX37.stop();
+     window.xyzLetterBurst29.start(state.fxSettings?.[7],{anchor:(w,h)=>{
+       const v=viewer.getCameraMath(),delta=['x','y','z'].map(k=>-v.cam[k]);
+       const dot=a=>delta.reduce((sum,n,i)=>sum+n*a['xyz'[i]],0),z=dot(v.f);
+       const focal=h/(2*Math.tan(35*Math.PI/180));
+       return z>0?{x:w/2+focal*dot(v.right)/z,y:h/2-focal*dot(v.up)/z}:null;
+     }});return;
+   }
+   if(names[activeId]){if(enabled())window.meshFX37.start(names[activeId]);return}
+   original?.(activeId);
+ };
+ if(!Array.isArray(state.fxButtons)&&state.meshFX37&&q.get('fxui')!=='0')window.xyzFxButtons.render([1,4,6,7],window.xyzViewPlayFX);
+ const brand=document.getElementById('brand');
+ brand.addEventListener('click',event=>{
+   const selected=q.get('labelfx')||(q.get('gpu20k')==='1'||!q.has('model')?'gpu20k':'none');
+   if(selected!=='gpu20k')return;
+   event.stopImmediatePropagation();
+   brand.setAttribute('aria-expanded',String(brand.classList.toggle('expanded')));
+   if(enabled())window.meshFX37.start('morph');
+ },true);
+});
+window.addEventListener('xyz-viewer-fx-off',()=>window.meshFX37?.stop());
+</script></body></html>
