@@ -53,7 +53,7 @@ export function installRoom(root,clock,particles,render){
  volume.setAttribute('uv',new Attr(new Float32Array(coords),2));
  const fans=colors.map(color=>{
    const o=ray.clone();o.geometry=volume;o.position.copy(crown.position);o.material=ray.material.clone();
-   o.material.color.set(color);o.material.emissive.set(color);o.material.emissiveIntensity=.92;
+   o.material.color.set(0x000000);o.material.emissive.set(color);o.material.emissiveIntensity=1.13;
    o.material.transparent=true;o.material.depthWrite=false;o.material.side=0;o.material.blending=2;
    o.material.onBeforeCompile=shader=>{
      shader.vertexShader='varying float beamT;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n beamT=position.y;');
@@ -126,9 +126,9 @@ export function installRoom(root,clock,particles,render){
  if(on&&p>.605&&p<.738){lampOn.value=0;level.value=height; }
  fans.forEach((o,i)=>{
    o.visible=on&&scan;if(!o.visible)return;
-   const target=v(2.99,height+(3-i)*.076,-.93+(i-3)*.035);
+   const target=v(2.99+(i-3)*.068,height+(3-i)*.076,-.59+(i-3)*.045);
    o.quaternion.setFromUnitVectors(v(0,1,0),target.clone().sub(crown.position).normalize());
-   o.scale.set(.075,crown.position.distanceTo(target),.086);
+   o.scale.set(.091,crown.position.distanceTo(target),.109);
    o.material.opacity=Math.min(.60,settings.brightness*.56);
  });
  animate({progress:activeProgress,t,brightness:settings.brightness,height,treePower:on?treePower:0});

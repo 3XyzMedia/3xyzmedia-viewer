@@ -13,7 +13,7 @@ export function installSequence(root, rod, source, moon, crown, poster){
  const segment=(a,b,width,color)=>{
    const o=rod(a,b,width,color);
    o.material.transparent=true;o.material.depthWrite=false;o.material.blending=2;
-   o.material.toneMapped=false;o.visible=false;
+   o.material.toneMapped=false;o.material.color.set(0x000000);o.material.emissive.set(color);o.material.emissiveIntensity=1.08;o.visible=false;
    o.frustumCulled=false;
    return o;
  };
@@ -74,18 +74,17 @@ export function installSequence(root, rod, source, moon, crown, poster){
    const flash=live?Math.exp(-(((p-.375)/.065)**2)):0;
    clockGlow.update(flash*energy,t);
    edges.forEach((o,i)=>{
-     o.material.color.setHSL((t*.34+i/3)%1,.96,.53);
-     o.material.emissive.copy(o.material.color);
+     o.material.emissive.setHSL((t*.34+i/3)%1,.96,.49);
      line(o,triangle[i],triangle[(i+1)%3],.009,flash*energy*.82);
    });
    const through=sweep(p,.30,.45),towards=sweep(p,.44,.60);
    const across=sweep(p,.86,.96),signal=live?(1-sweep(p,.985,1)):0;
    for(let i=0;i<spectrum.length;i++){
-     const dy=(3-i)*.011;
+     const dy=(3-i)*.015;
      const a=split.clone().add(vec(0,dy*.4,.014));
      const b=exit.clone().add(vec(0,dy,.020));
      line(dial[i],a,a.clone().lerp(b,through),.006,energy*through*.9);
-     const comet=crown.position.clone().add(vec((i-3)*.008,dy*.35,0));
+     const comet=crown.position.clone().add(vec((i-3)*.008,dy*.55,0));
      line(relay[i],b,b.clone().lerp(comet,towards),.012,energy*towards*(1-.66*sweep(p,.60,.71))*signal);
      const posterStripe=muralPoint.clone().add(vec(0,dy*.92,0));
      const out=crown.position.clone().add(vec(0,dy,0));
@@ -174,6 +173,6 @@ function makeTreeRing(root,source,vec){
  m.customProgramCacheKey=()=> 'fir-ring58';
  o.geometry=g;o.material=m;o.position.copy(vec(2.99,0,-1.15));o.scale.setScalar(1);o.quaternion.identity();
  o.frustumCulled=false;o.visible=false;
- o.onBeforeRender=()=>{const r=Math.max(.18,1.24-.32*o.position.y);o.scale.x=r;o.scale.z=r;o.rotation.y=o.position.y*1.6};
+ o.onBeforeRender=()=>{const r=Math.max(.18,1.37-.30*o.position.y);o.scale.x=r;o.scale.z=r;o.rotation.y=o.position.y*1.6};
  root.add(o);return o;
 }
