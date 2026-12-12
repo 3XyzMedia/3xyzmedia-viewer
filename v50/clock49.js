@@ -21,7 +21,8 @@ export function installClock(root,render){
  outgoingLight+=clk_shine*ring*pow(max(0.,cos(angle-clk_t*.8)),85.)*vec3(1.,.86,.75);
  float spot=exp(-85.*dot(vViewPosition.xy/max(abs(vViewPosition.z),.001)-vec2(.16*sin(clk_t*.6),.12*cos(clk_t*.6)),vViewPosition.xy/max(abs(vViewPosition.z),.001)-vec2(.16*sin(clk_t*.6),.12*cos(clk_t*.6))));
  outgoingLight*=mix(1.,.22+1.6*spot,clk_spot);
- outgoingLight*=mix(vec3(1.),vec3(.40,.50,.82),clk_day);
+ outgoingLight*=mix(vec3(1.),vec3(.30,.44,.73),clk_day);
+ outgoingLight+=clk_day*ring*vec3(.018,.048,.15)*(.45+.55*pow(abs(sin(angle)),4.));
  outgoingLight=mix(outgoingLight,vec3(.13,.16,.22),clk_fog*smoothstep(40.,320.,vViewPosition.z));
  float grain=fract(sin(dot(gl_FragCoord.xy+floor(clk_t*16.),vec2(17.23,63.73)))*42758.);
  outgoingLight=mix(outgoingLight,mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.59,.11))),.52)*vec3(.91,.78,.62)+.025*grain,clk_film);
@@ -70,7 +71,7 @@ for(const side of [1,-1]){
    }else h.o.rotation.z=h.start;
   }
   U.t.value=now/1000;U.age.value=active?(opts.age||0)/100:0;U.fog.value=active?(opts.fog||0)/100:0;
-  U.day.value=active&&opts[13]?(.5+.5*Math.cos((date.getHours()+date.getMinutes()/60)*Math.PI/12)):0;
+  U.day.value=active&&opts[13]?1:0;
   U.spot.value=+(active&&!!opts[14]);U.film.value=+(active&&!!opts[15]);U.shine.value=+(active&&clock);
   const cam=window.clockCamera49;
   if(active&&cam&&!cam.busy()){
