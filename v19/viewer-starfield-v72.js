@@ -7,7 +7,7 @@ const st=V.state||{};
 const isMobile=()=>matchMedia('(max-width:700px)').matches;
 const effectiveQuality=()=>V.lowQuality?'low':'high';
 const starsEnabledByShare=!!st.zt;
-const flightEnabledByShare=st.sk==='flight';
+let flightEnabledByShare=st.sk==='flight';
 let starsEnabled=false,starsBrightness=Number(st.zb??85),starsDensity=Number(st.zd??75),stars=[],starsFrame=0,starClustersEnabled=!!st.sc,stellarSeed=(Number(st.rs)||314159)>>>0;
 let skyStars=[],skyFrame=0,skyLast=0,flightSpeed=Math.max(.35,Math.min(4,Number(st.fs)||1)),flightCount=Math.max(100,Math.min(300,Number(st.fc)||100));
 function makeCanvas(id,z){const c=document.createElement('canvas');c.id=id;c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:'+z+';pointer-events:none;display:none';document.body.append(c);return c}
@@ -122,6 +122,15 @@ function start(){
  if(starsEnabledByShare){starsEnabled=true;resizeCanvas(starsCanvas,starsCtx);makeStars();starsCanvas.style.display='block';starsFrame=requestAnimationFrame(drawStars)}
  if(flightEnabledByShare){resizeCanvas(skyCanvas,skyCtx);makeWarpStars();skyCanvas.style.display='block';skyFrame=requestAnimationFrame(drawFlight)}
 }
+window.xyzViewerFlight64={
+ get active(){return flightEnabledByShare},
+ toggle(){
+  flightEnabledByShare=!flightEnabledByShare;
+  if(flightEnabledByShare&&window.__xyzViewFXOn===false)window.xyzViewerFXSetEnabled?.(true);
+  start();
+  window.dispatchEvent(new Event('xyz-viewer-flight64'));
+ }
+};
 window.addEventListener('xyz-viewer-fx-off',stop);
 window.addEventListener('xyz-viewer-fx-on',start);
 window.addEventListener('resize',()=>{if(window.__xyzViewFXOn!==false)start()});

@@ -188,7 +188,27 @@ if(videoSrc&&shared.vo&&qs.get('videoui')!=='0'){
 }
                                                                                     
 function injectRuntime(){const script=document.createElement('script');script.src='./krpano.js';script.onload=loadKrpano;script.onerror=()=>showError('krpano.js недоступен.');document.head.appendChild(script)}
-if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>{
+const lunarModel = mesh36 === 'https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
+if(lunarModel){
+ shared.zt ??= 1;
+ const getPose=()=>({...camera,p:[...camera.p],m:[...camera.m],o:[...camera.o]});
+ let captureHome=qs.has('moonstart')||!qs.has('v');
+ const setPose=pose=>{
+  Object.assign(camera,pose);
+  if(captureHome){Object.assign(initial,pose);captureHome=false}
+  render();
+ };
+ import('../moon/native-moon.js?v=64').then(module=>module.openMoon($('pano'),camMath,{
+  getPose,setPose,light:qs.get('moonlight')!=='0',
+  pause:()=>{stopPlay();stopTour()},
+ })).then(draw=>{
+  drawMesh36=draw;
+  window.xyzMoon64?.initialize();
+  for(const name of ['pointerdown','wheel'])surface.addEventListener(name,()=>window.xyzMoonNative64.stop(),{passive:true});
+  for(const id of ['home','play','tour'])$(id).addEventListener('click',()=>window.xyzMoonNative64.stop(),true);
+  render();window.xyzViewerLoaded();
+ }).catch(e=>{clearInterval(meter);showError('Луна: '+e.message);console.error(e)});
+}else if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>{
  $('phase').textContent='Загрузка GLB…';
  return m.openMesh(mesh36,$('pano'),()=>({...camMath(),axis:camera.u}));
 }).then(draw=>{drawMesh36=draw;window.xyzViewerLoaded()}).catch(e=>{clearInterval(meter);showError('GLB: '+e.message)})}else injectRuntime();

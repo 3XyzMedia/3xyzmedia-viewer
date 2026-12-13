@@ -2,35 +2,20 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Другая сторона Луны · 3XyzMedia</title>
-<meta name="description" content="Луна в 3D с текущей фазой и рельефом и картой 4K по данным NASA. Облёт обратной стороны и пролёт вдоль терминатора.">
+<meta name="description" content="Луна 4K с рельефом NASA и живой фазой в 3XyzMedia Viewer.">
 <meta property="og:title" content="Другая сторона Луны · 3XyzMedia">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Луна в 3D с текущей фазой и рельефом и картой 4K по данным NASA.">
-<link rel="stylesheet" href="./moon-hd.css">
+<meta property="og:description" content="Луна 4K с рельефом NASA и живой фазой.">
 </head>
 <body>
-<main>
-<header>
-<p class="brand">3XyzMedia</p>
-<h1>Другая сторона Луны</h1>
-<p id="status" role="status">Загружаем рельеф Луны…</p>
-</header>
-<div id="viewport"></div>
-<footer>
-<nav aria-label="Ракурсы и эффекты">
-<button type="button" data-view="earth" disabled>С Земли</button>
-<button type="button" data-view="far" disabled>Обратная сторона</button>
-<button type="button" data-view="terminator" disabled>Терминатор</button>
-<button type="button" data-view="angle" disabled>Ракурс</button>
-<button type="button" id="star-flight" aria-pressed="false" disabled>Полёт сквозь звёзды</button>
-<button type="button" id="light-style" aria-pressed="true" disabled>Лунный свет</button>
-<button type="button" data-view="cycle" disabled>Месяц за 26 с</button>
-</nav>
-<div class="fineprint"><span>Вращение перетаскиванием · зум колесом или щипком</span><a href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener">NASA LRO · карта 4K · рельеф ×4</a></div>
-</footer>
-</main>
-<script type="module" src="./moon-hd.js"></script>
+<a id="viewer" href="../v50/?model=https%3A%2F%2F3xyzmedia.github.io%2F3xyzmedia-viewer%2Fmoon%2FMoon.glb&amp;moonstart=earth&amp;moonbuttons=earth%2Cfar%2Cterminator%2Cangle%2Clight%2Ccycle%2Cstars">Открыть Луну в 3XyzMedia Viewer</a>
+<script>
+const href = new URL(document.getElementById('viewer').href);
+const request = new URLSearchParams(location.search).get('view');
+if (['earth','far','terminator','angle','light','cycle','stars'].includes(request)) href.searchParams.set('moonstart',request);
+location.replace(href.href);
+</script>
 </body>
 </html>
