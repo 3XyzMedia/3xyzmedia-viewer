@@ -3549,7 +3549,7 @@ function labelPhases47(elapsed,total,move,ease){
          particles:ease(edge/(Math.min(.24,launch*.5)))};
 }
 function oa(f,t,e,n,options={}){
- let sourceColors,manual=null, paint=null;
+ let sourceColors,manual=null,paint=null,labelRadius=0;
  function captureColors(){
    const canvas=document.getElementById('glbScene36'), view=window.clockCamera49?.math();
    if(!canvas||!view)return;
@@ -3599,11 +3599,11 @@ let i,s,r,a=0,o=0,c="",l=0,h=!1,coverage={value:1};
    material.needsUpdate=true;
  }
  function d(amount){coverage.value=amount;f.visible=amount>0}
- function p(){manual=null;paint=null;l++,cancelAnimationFrame(o),o=0,c="",i&&(i.visible=!1),d(1),e()}function m(){if(i)return;let{pos:g,rgb:y,rand3:b}=Qr(options.sampleRoot||f,t,options.textureLimit||Infinity);sourceColors=y.slice();s=new Ht;for(let[A,S]of Object.entries({position:g,color:y,random3:b,dest:g,labelColor:y}))s.setAttribute(A,new j(S,3));r=new de({transparent:!0,depthWrite:!1,vertexColors:!0,uniforms:{time:{value:0},kind:{value:1},scatter:{value:0},mixing:{value:0},alpha:{value:1},heightPx:{value:700},strength:{value:1},hot:{value:new N()},cold:{value:new N()},lift:{value:1},offset:{value:0},width:{value:1},dotSize:{value:1},axis:{value:new _()},angles:{value:new _()},shift:{value:new _()},ink:{value:new N()},useInk:{value:0},palette:{value:0},labelScale:{value:1},labelRight:{value:new _(1,0,0)},labelUp:{value:new _(0,1,0)},labelBack:{value:new _(0,0,1)}},vertexShader:`attribute vec3 random3,dest,labelColor; uniform float time,kind,scatter,mixing,heightPx,strength; uniform vec3 hot,cold,axis,angles,shift,ink,labelRight,labelUp,labelBack; uniform float palette,useInk; uniform float lift,offset,width,dotSize,labelScale; varying vec3 tint; varying float fade; mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+ function p(){manual=null;paint=null;l++,cancelAnimationFrame(o),o=0,c="",i&&(i.visible=!1),d(1),e()}function m(){if(i)return;let{pos:g,rgb:y,rand3:b}=Qr(options.sampleRoot||f,t,options.textureLimit||Infinity);sourceColors=y.slice();s=new Ht;for(let[A,S]of Object.entries({position:g,color:y,random3:b,dest:g,labelColor:y}))s.setAttribute(A,new j(S,3));r=new de({transparent:!0,depthWrite:!1,vertexColors:!0,uniforms:{time:{value:0},kind:{value:1},scatter:{value:0},mixing:{value:0},alpha:{value:1},heightPx:{value:700},strength:{value:1},hot:{value:new N()},cold:{value:new N()},lift:{value:1},offset:{value:0},width:{value:1},dotSize:{value:1},axis:{value:new _()},angles:{value:new _()},shift:{value:new _()},ink:{value:new N()},useInk:{value:0},palette:{value:0},labelScale:{value:1},labelRight:{value:new _(1,0,0)},labelUp:{value:new _(0,1,0)},labelBack:{value:new _(0,0,1)},labelCenter:{value:new _()}},vertexShader:`attribute vec3 random3,dest,labelColor; uniform float time,kind,scatter,mixing,heightPx,strength; uniform vec3 hot,cold,axis,angles,shift,ink,labelRight,labelUp,labelBack,labelCenter; uniform float palette,useInk; uniform float lift,offset,width,dotSize,labelScale; varying vec3 tint; varying float fade; mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  vec3 spectrum(float v){return .5+.5*cos(6.28318*(v+vec3(0.,.667,.333)));}
  void main(){
        vec3 target=dest*labelScale;
-       target.yz=turn(angles.x)*target.yz;target.xz=turn(angles.y)*target.xz;target.xy=turn(angles.z)*target.xy;target+=shift;target=labelRight*target.x+labelUp*target.y+labelBack*target.z;
+       target.yz=turn(angles.x)*target.yz;target.xz=turn(angles.y)*target.xz;target.xy=turn(angles.z)*target.xy;target+=shift;target=labelRight*target.x+labelUp*target.y+labelBack*target.z+labelCenter;
        vec3 p=position;float t=mixing; tint=color;fade=1.;float size=1.65*dotSize;
        if(kind<2.5){vec3 dir=normalize(position+(random3-.5)*35.+vec3(.001));float spread=kind<1.5?t:scatter;
          p=mix(position,kind<1.5?position:target,t)+dir*(25.+random3.z*65.)*spread*strength*(kind<1.5?2.4*width:2.4);
@@ -3652,7 +3652,14 @@ let i,s,r,a=0,o=0,c="",l=0,h=!1,coverage={value:1};
  r.uniforms.width.value=Math.sqrt(control("fxRadius26",100)/100),
  r.uniforms.strength.value=g==="morph"?control("gpu57Spread",4.5)/4.5*Math.sqrt(control("gpuModelRadius",80)/80)*control("gpuBurstPower",4)/4:control("fxPower26",y),
  r.uniforms.dotSize.value=g==="morph"?(.55+(control("gpu57Size",5.2)/7.5-.55)*phase.label):g==="burst"?control("burstSize39",.55):Number(readFX(g==="fire"?"meshFireSize44":"meshRainbowSize44",.75)),
- r.uniforms.labelScale.value=control("gpu57Scale",1.6)/1.6*11.2/control("gpuZoom",11.2),r.uniforms.scatter.value=phase?.spread??0,r.uniforms.mixing.value=phase?phase.label:g==="burst"?burstTravel47(w/E,P):w/E,r.uniforms.alpha.value=I,r.uniforms.heightPx.value=document.getElementById("glbScene36").height,e();if(manual===null)o=requestAnimationFrame(A)};if(m(),g==="morph"&&!h){let S=await fetch(n);if(!S.ok)throw Error("\u041D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u0430 RGB-\u043D\u0430\u0434\u043F\u0438\u0441\u044C");let w=await S.arrayBuffer();if(w.byteLength!==ct*24)throw Error("\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u0440\u0430\u0437\u043C\u0435\u0440 RGB-\u043D\u0430\u0434\u043F\u0438\u0441\u0438");if(l!==b)return;let M=new Float32Array(w),E=new Float32Array(ct*3),P=new Float32Array(ct*3);for(let I=0;I<ct;I++){let C=I*6;E.set([M[C]*135,(M[C+2]-.172)*135,-M[C+1]*135],I*3),P.set(M.subarray(C+3,C+6),I*3)}s.setAttribute("dest",new j(E,3)),s.setAttribute("labelColor",new j(P,3)),h=!0}if(g==='morph'&&options.labelBasis){
+ r.uniforms.labelScale.value=control("gpu57Scale",1.6)/1.6*11.2/control("gpuZoom",11.2),r.uniforms.scatter.value=phase?.spread??0,r.uniforms.mixing.value=phase?phase.label:g==="burst"?burstTravel47(w/E,P):w/E,r.uniforms.alpha.value=I,r.uniforms.heightPx.value=document.getElementById("glbScene36").height;
+ if(g==='morph'&&options.labelLayout&&labelRadius>0){
+   const layout=options.labelLayout(labelRadius);
+   U.labelCenter.value.set(...layout.center);
+   U.labelScale.value=Math.min(U.labelScale.value,layout.maxScale);
+ }
+ e();if(manual===null)o=requestAnimationFrame(A)};if(m(),g==="morph"&&!h){let S=await fetch(n);if(!S.ok)throw Error("\u041D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u0430 RGB-\u043D\u0430\u0434\u043F\u0438\u0441\u044C");let w=await S.arrayBuffer();if(w.byteLength!==ct*24)throw Error("\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u0440\u0430\u0437\u043C\u0435\u0440 RGB-\u043D\u0430\u0434\u043F\u0438\u0441\u0438");if(l!==b)return;let M=new Float32Array(w),E=new Float32Array(ct*3),P=new Float32Array(ct*3);for(let I=0;I<ct;I++){let C=I*6;E.set([M[C]*135,(M[C+2]-.172)*135,-M[C+1]*135],I*3),P.set(M.subarray(C+3,C+6),I*3)}for(let i=0;i<E.length;i+=3)labelRadius=Math.max(labelRadius,Math.hypot(E[i],E[i+1],E[i+2]));
+s.setAttribute("dest",new j(E,3)),s.setAttribute("labelColor",new j(P,3)),h=!0}if(g==='morph'&&options.labelBasis){
  const basis=options.labelBasis(),u=r.uniforms;
  u.labelRight.value.copy(basis.right);u.labelUp.value.copy(basis.up);
  u.labelBack.value.set(-basis.f.x,-basis.f.y,-basis.f.z);

@@ -216,11 +216,11 @@ if(lunarModel){
   if(captureHome){Object.assign(initial,pose);captureHome=false}
   render();
  };
- import('../moon/native-moon.js?v=69').then(module=>module.openMoon($('pano'),camMath,{
+ import('../moon/native-moon.js?v=69.1').then(module=>module.openMoon($('pano'),camMath,{
   getPose,setPose,light:qs.get('moonlight')!=='0',
   pause:()=>{stopPlay();stopTour()},
   effects:{
-   load:()=>import(new URL('../v50/mesh-fx52.js?v=69',document.baseURI)),
+   load:()=>import(new URL('../v50/mesh-fx52.js?v=69.1',document.baseURI)),
    label:new URL('../v19/LABEL_RGB_20000.xyzrgb.bin',document.baseURI),
   },
  })).then(draw=>{
