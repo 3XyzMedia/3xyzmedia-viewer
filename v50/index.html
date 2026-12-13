@@ -7,7 +7,33 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://3xyzmedia.github.io/3xyzmedia-viewer/">
 <title>3XyzMedia RGB Bridge™</title>
-<link rel="stylesheet" href="../v19/viewer.css?v=15" />
+<script>
+window.xyzMoonBoot68=new URLSearchParams(location.search).get('model')==='https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
+if(window.xyzMoonBoot68)document.documentElement.classList.add('xyz-native-moon');
+function xyzViewerStyle68(url){
+ const link=document.createElement('link');
+ link.rel='stylesheet';
+ link.href=url;
+ if(window.xyzMoonBoot68){
+  link.media='print';
+  link.onload=function(){link.media='all'};
+ }
+ document.head.appendChild(link);
+}
+xyzViewerStyle68('../v19/viewer.css?v=15');
+xyzViewerStyle68('../moon/moon-controls.css?v=68');
+</script>
+<style>
+.xyz-native-moon body{margin:0;background:#03070d;color:#e4f9ff}
+.xyz-native-moon #pano,.xyz-native-moon #surface{position:absolute;inset:0}
+.xyz-native-moon #surface{z-index:10;touch-action:none}
+.xyz-native-moon #loading:not(.done){position:fixed;inset:0;z-index:110;justify-content:center;align-items:center;background:#03070d}
+.xyz-native-moon #loading.done{display:none!important}
+.xyz-native-moon #toolbar{position:fixed;top:8px;left:8px;z-index:50}
+.xyz-native-moon #fxShortcuts{position:fixed;left:8px;bottom:48px;z-index:40}
+</style>
+
+
 <style>#videoFloat,#videoBox{z-index:1000002!important}#videoDrag,#videoDrag22{display:flex;align-items:center;gap:8px;min-height:42px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#affff2;font:12px Arial}#videoDrag span,#videoDrag22 span{flex:1}#videoDrag button,#videoDrag22 button{flex:none;min-width:30px;min-height:30px}#videoDrag.dragging-video,#videoDrag22.dragging-video{cursor:grabbing}#videoFloat.video-expanded52 #videoDrag{cursor:default}</style><style>
 #videoMobileControls{gap:4px;align-items:center;padding:3px 0 0}
 #videoMobileControls button{flex:none;min-width:36px;min-height:36px;padding:4px;border:1px solid #456;border-radius:6px;background:#123;color:white}
@@ -17,7 +43,7 @@
 .video-compact23 #videoDrag,.video-compact23 #videoDrag22{font-size:10px!important;min-height:32px!important;padding:0 2px!important;gap:3px!important}
 .video-compact23 #videoDrag button,.video-compact23 #videoDrag22 button{min-height:30px!important;min-width:30px!important;padding:2px!important}
 .video-compact23 #videoExpand52{display:none!important}
-</style><style>#loading{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px;box-sizing:border-box}#loading .splash52{max-width:min(90vw,760px);max-height:46vh;object-fit:contain;border-radius:10px}#loading .intro52{text-align:center;max-width:min(85vw,660px);color:#e5f6ff;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../moon/moon-controls.css?v=67"></head><body>
+</style><style>#loading{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px;box-sizing:border-box}#loading .splash52{max-width:min(90vw,760px);max-height:46vh;object-fit:contain;border-radius:10px}#loading .intro52{text-align:center;max-width:min(85vw,660px);color:#e5f6ff;overflow-wrap:anywhere}</style></head><body>
 <nav id="fxShortcuts" class="fx-shortcuts" aria-label="Эффекты сцены" hidden></nav><div id="pano" aria-label="Просмотр 3D Gaussian Splat модели"></div>
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 <canvas id="experienceCanvas" aria-hidden="true"></canvas>
@@ -61,7 +87,7 @@
     const url=new URL(model||'Cloc.glb','https://raw.githubusercontent.com/3XyzMedia/3d-models/main/model/');
     isGLB=url.protocol==='https:'&&/\.glb$/i.test(url.pathname);
    }catch{return}
-   if(!isGLB)return;
+   if(!isGLB||window.xyzMoonBoot68)return;
    document.getElementById('percent').textContent='…';
    for(const module of ['mesh52.js','clock-fx.js']){
     const preload=document.createElement('link');
@@ -114,20 +140,14 @@ function bindVideoMusic52(video,music){
  for(const event of ['pause','ended','error','emptied'])video.addEventListener(event,()=>{if(video.paused||video.ended||video.error)restore()});
 }
 bindVideoMusic52(document.getElementById('player'),document.getElementById('viewerAudio'));</script>
-<script src="xyz-fire-anchor20.js?v=30" defer></script>
-<script src="xyz-lod-core16.js?v=15" defer></script>
-<script src="../v50/viewer52.js?v=67" defer></script>
-<script src="../v50/fx-buttons.js" defer></script>
-<script src="../v40/xyz-letter46.js" defer></script>
-<script src="../v19/viewer-experience.js?v=65" defer></script>
-<script src="viewer-screen-fx25.js" defer></script>
-<script src="viewer-atmosphere-v72.js?v=25" defer></script>
-<script src="../v19/viewer-starfield-v72.js?v=64" defer></script>
-<script src="viewer-20k.js?v=26" defer></script>
-<script src="viewer-v72-controls.js?v=15" defer></script>
-<script src="viewer-fire-v72.js?v=15" defer></script>
-<script src="xyz-native-fire16.js?v=15" defer></script>
-<script src="xyz-video-window23.js?v=23" defer></script><script>
+<script>
+if(!window.xyzMoonBoot68){
+ for(const path of ['xyz-fire-anchor20.js?v=30', 'xyz-lod-core16.js?v=15', '../v50/viewer52.js?v=68', '../v50/fx-buttons.js', '../v40/xyz-letter46.js', '../v19/viewer-experience.js?v=65', 'viewer-screen-fx25.js', 'viewer-atmosphere-v72.js?v=25', '../v19/viewer-starfield-v72.js?v=64', 'viewer-20k.js?v=26', 'viewer-v72-controls.js?v=15', 'viewer-fire-v72.js?v=15', 'xyz-native-fire16.js?v=15', 'xyz-video-window23.js?v=23', '../moon/moon-controls.js?v=68']){
+  document.write('<script defer src="'+path+'"><\/script>');
+ }
+}
+</script>
+<script>
 window.addEventListener('mesh-fx-ready',()=>{
  const viewer=window.XYZViewer, state=viewer.state, q=viewer.params;
  window.clockCamera49={math:viewer.getCameraMath,pause:()=>{if(viewer.playState())document.getElementById("play").click();if(viewer.tourState())document.getElementById("tour").click()},busy:()=>viewer.playState()||viewer.tourState(),get:()=>{const c=viewer.getCamera();return [c.o[0],c.o[1],c.d]},set:v=>{const c=viewer.getCamera();c.o[0]=v[0];c.o[1]=v[1];c.d=viewer.zoomDistance(v[2]);viewer.render()}};
@@ -171,4 +191,39 @@ window.addEventListener('mesh-fx-ready',()=>{
  },true);
 });
 window.addEventListener('xyz-viewer-fx-off',()=>window.meshFX37?.stop());
-</script><script defer src="../moon/moon-controls.js?v=64"></script></body></html>
+</script><script>
+if(window.xyzMoonBoot68){
+ const phase=document.getElementById('phase');
+ document.getElementById('percent').textContent='…';
+ phase.textContent='Подключение лунного 3D…';
+ function reportMoonBoot68(message){
+  if(document.getElementById('loading').classList.contains('done')||document.getElementById('moonRetry67'))return;
+  phase.textContent=message;
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.id='moonRetry67';
+  retry.textContent='Повторить';
+  retry.onclick=function(){location.reload()};
+  phase.after(retry);
+ }
+ const limit=setTimeout(function(){reportMoonBoot68('Лунное 3D не запустилось. Повторите загрузку или откройте ссылку в браузере.')},15000);
+ function attach68(url,failed,independent){
+  const script=document.createElement('script');
+  script.src=url;
+  script.async=!!independent;
+  if(failed)script.onerror=failed;
+  document.body.appendChild(script);
+ }
+ window.addEventListener('xyz-viewer-loaded',function(){
+  clearTimeout(limit);
+  attach68('../v50/fx-buttons.js');
+  attach68('../v19/viewer-experience.js?v=65');
+  attach68('../v19/viewer-starfield-v72.js?v=64',null,true);
+  attach68('viewer-screen-fx25.js');
+  attach68('viewer-atmosphere-v72.js?v=25');
+ },{once:true});
+ attach68('../v50/viewer52.js?v=68',function(){reportMoonBoot68('Не загрузился модуль Viewer.')});
+ attach68('../moon/moon-controls.js?v=68',null,true);
+}
+</script>
+</body></html>

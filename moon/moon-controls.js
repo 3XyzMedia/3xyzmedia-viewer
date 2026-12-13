@@ -62,7 +62,8 @@
     if (studio) {
       document.getElementById('flightToggle')?.click();
     } else {
-      window.xyzViewerFlight64?.toggle();
+      if(window.xyzViewerFlight64) window.xyzViewerFlight64.toggle();
+      else if(window.XYZViewer) window.XYZViewer.state.sk='flight';
     }
     updatePressed();
   }
@@ -115,6 +116,7 @@
     updatePressed();
   }
 
+  let initialized = false;
   const api = {
     isMoon,
     actions,
@@ -128,6 +130,8 @@
     get serial() { return selected.join(',') || '0'; },
     get initialLight() { return query.get('moonlight') !== '0'; },
     initialize() {
+      if(initialized||!window.xyzMoonNative64)return;
+      initialized=true;
       const start = query.get('moonstart');
       if (start === 'stars') {
         window.xyzMoonNative64?.launch('earth',false);
@@ -151,4 +155,8 @@
   document.getElementById('skyMode')?.addEventListener('change',updatePressed);
   document.getElementById('flightToggle')?.addEventListener('click',updatePressed);
   mount();
+  if (isMoon && !studio) {
+    if (window.xyzMoonNative64) api.initialize();
+    else window.addEventListener('xyz-viewer-loaded',()=>api.initialize(),{once:true});
+  }
 })();

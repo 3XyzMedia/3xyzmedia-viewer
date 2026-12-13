@@ -190,7 +190,7 @@ if(videoSrc&&shared.vo&&qs.get('videoui')!=='0'){
 function injectRuntime(){const script=document.createElement('script');script.src='./krpano.js';script.onload=loadKrpano;script.onerror=()=>showError('krpano.js недоступен.');document.head.appendChild(script)}
 const lunarModel = mesh36 === 'https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
 if(lunarModel){
- shared.zt ??= 1;
+ if(shared.zt==null)shared.zt=1;
  document.documentElement.classList.add('xyz-native-moon');
  $('percent').textContent='…';
  $('phase').textContent='Подключение лунного 3D…';
