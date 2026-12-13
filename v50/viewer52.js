@@ -33,7 +33,7 @@ function meshURL(value){
 }
 const mesh36=meshURL(qs.get('model')||'https://3xyzmedia.github.io/3xyzmedia-viewer/glb-test/Cloc.glb');let drawMesh36;
 const model=mesh36||resolveModel(qs.get('model')||'SOY2.ply');
-const shared=decodeState(qs.get('v'))||(!qs.has('model')?{p:[0,0,0],m:[0,0,0],o:[0,0,0],u:'Y',d:200,me:1,ma:0,mv:65,meshFX37:true,mp:'https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/The%20Ticking%20Clock.mp3',tour:[[0,0,0,0,0,0,200,0,0,0,0],[0,0,0,50,12,25,180,0,0,0,0]],ts:4}:{});
+const shared=decodeState(qs.get('v'))||(!qs.has('model')?{p:[0,0,0],m:[0,0,0],o:[0,0,0],u:'Y',d:200,me:1,ma:0,mv:65,meshFX37:true,mp:'https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/Midnight_Pulse.mp3',tour:[[0,0,0,0,0,0,200,0,0,0,0],[0,0,0,50,12,25,180,0,0,0,0]],ts:4}:{});
 const initial={p:safeTriple(shared.p,[0,0,0]),o:safeTriple(shared.o,[0,0,0]),m:safeTriple(shared.m,[0,0,0]),d:limit(finite(shared.d,200)||200,1,1e7),u:['Z','-Z','Y','-Y','X','-X'].includes(shared.u)?shared.u:(mesh36?'Y':'Z'),s:limit(finite(shared.s,.25),.01,2),a:limit(finite(shared.a,.3),0,2),q:limit(finite(shared.q,0)|0,0,3),r:shared.r===undefined?1:Number(shared.r)};
                                                                
 const zoomPolicy={locked:!!shared.l,enabled:!!shared.dl,
@@ -198,7 +198,7 @@ if(lunarModel){
   if(captureHome){Object.assign(initial,pose);captureHome=false}
   render();
  };
- import('../moon/native-moon.js?v=64').then(module=>module.openMoon($('pano'),camMath,{
+ import('../moon/native-moon.js?v=65').then(module=>module.openMoon($('pano'),camMath,{
   getPose,setPose,light:qs.get('moonlight')!=='0',
   pause:()=>{stopPlay();stopTour()},
  })).then(draw=>{

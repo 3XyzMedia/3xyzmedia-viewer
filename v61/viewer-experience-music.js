@@ -43,7 +43,11 @@ function safeMusic(src){
   return url.href;
  }catch{return ''}
 }
-const musicURL=safeMusic(st.mp||'https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/peremen.mp3');
+const defaultMusic65='https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/Midnight_Pulse.mp3';
+const authoredMusic=safeMusic(st.mp);
+const oldMoonDefault=q.get('model')==='https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb' &&
+ authoredMusic.toLowerCase()==='https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/peremen.mp3';
+const musicURL=oldMoonDefault?defaultMusic65:(authoredMusic||defaultMusic65);
 const surface=$('surface');
 let musicDisabled=false,pending=false;
 if(allowMusic&&musicURL){
