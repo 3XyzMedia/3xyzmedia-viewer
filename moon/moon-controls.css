@@ -12,6 +12,8 @@
 }
 .xyz-native-moon #pano{visibility:hidden}
 .xyz-native-moon #glbScene36{z-index:8}
-.xyz-native-moon #v72StarsCanvas{z-index:7!important}
+.xyz-native-moon #v72StarsCanvas,.xyz-native-moon #v72SkyFlightCanvas{z-index:7!important}
 .xyz-native-moon #logoMorphTest,.xyz-native-moon #logoMorphShow,
 .xyz-native-moon #gpuMorphLaunch48,.xyz-native-moon #gpu57Panel{display:none!important}
+
+.xyz-native-moon #moonRetry67{background:#12304a;color:#ecfcff;border:1px solid #6cc9ed;border-radius:6px;padding:8px 14px;cursor:pointer}

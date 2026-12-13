@@ -7,6 +7,14 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    */
 
+three/examples/jsm/libs/fflate.module.js:
+  /*!
+  fflate - fast JavaScript compression/decompression
+  <https://101arrowz.github.io/fflate>
+  Licensed under MIT. https://github.com/101arrowz/fflate/blob/master/LICENSE
+  version 0.8.2
+  */
+
 astronomy-engine/esm/astronomy.js:
   /**
       @preserve

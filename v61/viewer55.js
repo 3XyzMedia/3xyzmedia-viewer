@@ -191,6 +191,20 @@ function injectRuntime(){const script=document.createElement('script');script.sr
 const lunarModel = mesh36 === 'https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
 if(lunarModel){
  shared.zt ??= 1;
+ document.documentElement.classList.add('xyz-native-moon');
+ $('percent').textContent='…';
+ $('phase').textContent='Подключение лунного 3D…';
+ function moonLoadIssue(text){
+  $('phase').textContent=text;
+  if($('moonRetry67'))return;
+  const retry=document.createElement('button');
+  retry.id='moonRetry67';
+  retry.type='button';
+  retry.textContent='Повторить';
+  retry.onclick=()=>location.reload();
+  $('phase').after(retry);
+ }
+ const moonTimeout=setTimeout(()=>moonLoadIssue('Не удаётся открыть 3D. Можно повторить загрузку.'),18000);
  const getPose=()=>({...camera,p:[...camera.p],m:[...camera.m],o:[...camera.o]});
  let captureHome=qs.has('moonstart')||!qs.has('v');
  const setPose=pose=>{
@@ -198,16 +212,25 @@ if(lunarModel){
   if(captureHome){Object.assign(initial,pose);captureHome=false}
   render();
  };
- import('../moon/native-moon.js?v=65').then(module=>module.openMoon($('pano'),camMath,{
+ import('../moon/native-moon.js?v=67').then(module=>module.openMoon($('pano'),camMath,{
   getPose,setPose,light:qs.get('moonlight')!=='0',
   pause:()=>{stopPlay();stopTour()},
  })).then(draw=>{
   drawMesh36=draw;
-  window.xyzMoon64?.initialize();
+  try {window.xyzMoon64?.initialize();}
+  catch(error){console.warn('Луна: начальный ракурс недоступен',error)}
   for(const name of ['pointerdown','wheel'])surface.addEventListener(name,()=>window.xyzMoonNative64.stop(),{passive:true});
   for(const id of ['home','play','tour'])$(id).addEventListener('click',()=>window.xyzMoonNative64.stop(),true);
-  render();window.xyzViewerLoaded();
- }).catch(e=>{clearInterval(meter);showError('Луна: '+e.message);console.error(e)});
+  render();
+  clearTimeout(moonTimeout);
+  $('moonRetry67')?.remove();
+  window.xyzViewerLoaded();
+ }).catch(e=>{
+  clearTimeout(moonTimeout);
+  clearInterval(meter);
+  moonLoadIssue('Луна: '+(e.message||'ошибка загрузки 3D.'));
+  console.error(e);
+ });
 }else if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>{
  $('phase').textContent='Загрузка GLB…';
  return m.openMesh(mesh36,$('pano'),()=>({...camMath(),axis:camera.u}));
