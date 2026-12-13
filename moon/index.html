@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Другая сторона Луны · 3XyzMedia</title>
-<meta name="description" content="Луна в 3D с текущей фазой и рельефом по данным NASA. Облёт обратной стороны и пролёт вдоль терминатора.">
+<meta name="description" content="Луна в 3D с текущей фазой и рельефом и картой 4K по данным NASA. Облёт обратной стороны и пролёт вдоль терминатора.">
 <meta property="og:title" content="Другая сторона Луны · 3XyzMedia">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Луна в 3D с текущей фазой и рельефом по данным NASA.">
-<link rel="stylesheet" href="./moon.css">
+<meta property="og:description" content="Луна в 3D с текущей фазой и рельефом и картой 4K по данным NASA.">
+<link rel="stylesheet" href="./moon-hd.css">
 </head>
 <body>
 <main>
@@ -23,11 +23,14 @@
 <button type="button" data-view="earth" disabled>С Земли</button>
 <button type="button" data-view="far" disabled>Обратная сторона</button>
 <button type="button" data-view="terminator" disabled>Терминатор</button>
+<button type="button" data-view="angle" disabled>Ракурс</button>
+<button type="button" id="star-flight" aria-pressed="false" disabled>Полёт сквозь звёзды</button>
+<button type="button" id="light-style" aria-pressed="true" disabled>Лунный свет</button>
 <button type="button" data-view="cycle" disabled>Месяц за 26 с</button>
 </nav>
-<div class="fineprint"><span>Вращение перетаскиванием · зум колесом или щипком</span><a href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener">NASA LRO · рельеф ×2,5</a></div>
+<div class="fineprint"><span>Вращение перетаскиванием · зум колесом или щипком</span><a href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener">NASA LRO · карта 4K · рельеф ×4</a></div>
 </footer>
 </main>
-<script type="module" src="./moon.js"></script>
+<script type="module" src="./moon-hd.js"></script>
 </body>
 </html>
