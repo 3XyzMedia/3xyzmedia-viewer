@@ -13,7 +13,8 @@
 <a id="viewer" href="../v50/?model=https%3A%2F%2F3xyzmedia.github.io%2F3xyzmedia-viewer%2Fmoon%2FMoon.glb&amp;moonstart=earth&amp;moonbuttons=earth%2Cfar%2Cterminator%2Cangle%2Clight%2Ccycle%2Cstars">Открыть Луну в 3XyzMedia Viewer</a>
 <script>
 const href = new URL(document.getElementById('viewer').href);
-href.searchParams.set('viewerRev','68');
+href.searchParams.set('viewerRev','69');
+href.searchParams.set('labelfx','gpu20k');
 const request = new URLSearchParams(location.search).get('view');
 if (['earth','far','terminator','angle','light','cycle','stars'].includes(request)) href.searchParams.set('moonstart',request);
 location.replace(href.href);

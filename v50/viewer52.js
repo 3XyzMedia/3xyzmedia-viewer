@@ -191,6 +191,10 @@ function injectRuntime(){const script=document.createElement('script');script.sr
 const lunarModel = mesh36 === 'https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
 if(lunarModel){
  if(shared.zt==null)shared.zt=1;
+ if(!qs.has('v')&&qs.get('fxui')!=='0'){
+  shared.ef=1;
+  shared.fxButtons=[1,4,8];
+ }
  document.documentElement.classList.add('xyz-native-moon');
  $('percent').textContent='…';
  $('phase').textContent='Подключение лунного 3D…';
@@ -212,9 +216,13 @@ if(lunarModel){
   if(captureHome){Object.assign(initial,pose);captureHome=false}
   render();
  };
- import('../moon/native-moon.js?v=67').then(module=>module.openMoon($('pano'),camMath,{
+ import('../moon/native-moon.js?v=69').then(module=>module.openMoon($('pano'),camMath,{
   getPose,setPose,light:qs.get('moonlight')!=='0',
   pause:()=>{stopPlay();stopTour()},
+  effects:{
+   load:()=>import(new URL('../v50/mesh-fx52.js?v=69',document.baseURI)),
+   label:new URL('../v19/LABEL_RGB_20000.xyzrgb.bin',document.baseURI),
+  },
  })).then(draw=>{
   drawMesh36=draw;
   try {window.xyzMoon64?.initialize();}

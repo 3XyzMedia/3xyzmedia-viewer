@@ -21,7 +21,7 @@ function xyzViewerStyle68(url){
  document.head.appendChild(link);
 }
 xyzViewerStyle68('../v19/viewer.css?v=15');
-xyzViewerStyle68('../moon/moon-controls.css?v=68');
+xyzViewerStyle68('../moon/moon-controls.css?v=69');
 </script>
 <style>
 .xyz-native-moon body{margin:0;background:#03070d;color:#e4f9ff}
@@ -142,7 +142,7 @@ function bindVideoMusic52(video,music){
 bindVideoMusic52(document.getElementById('player'),document.getElementById('viewerAudio'));</script>
 <script>
 if(!window.xyzMoonBoot68){
- for(const path of ['xyz-fire-anchor20.js?v=30', 'xyz-lod-core16.js?v=15', '../v61/viewer55.js?v=68', '../v61/fx-buttons.js', '../v40/xyz-letter46.js', '../v61/viewer-experience-music.js?v=65', 'viewer-screen-fx25.js', 'viewer-atmosphere-v72.js?v=25', '../v19/viewer-starfield-v72.js?v=64', 'viewer-20k.js?v=26', 'viewer-v72-controls.js?v=15', 'viewer-fire-v72.js?v=15', 'xyz-native-fire16.js?v=15', 'xyz-video-window23.js?v=23', '../moon/moon-controls.js?v=68']){
+ for(const path of ['xyz-fire-anchor20.js?v=30', 'xyz-lod-core16.js?v=15', '../v61/viewer55.js?v=69', '../v61/fx-buttons.js', '../v40/xyz-letter46.js', '../v61/viewer-experience-music.js?v=65', 'viewer-screen-fx25.js', 'viewer-atmosphere-v72.js?v=25', '../v19/viewer-starfield-v72.js?v=64', 'viewer-20k.js?v=26', 'viewer-v72-controls.js?v=15', 'viewer-fire-v72.js?v=15', 'xyz-native-fire16.js?v=15', 'xyz-video-window23.js?v=23', '../moon/moon-controls.js?v=68']){
   document.write('<script defer src="'+path+'"><\/script>');
  }
 }
@@ -207,22 +207,26 @@ if(window.xyzMoonBoot68){
   phase.after(retry);
  }
  const limit=setTimeout(function(){reportMoonBoot68('Лунное 3D не запустилось. Повторите загрузку или откройте ссылку в браузере.')},15000);
- function attach68(url,failed,independent){
+ function attach68(url,failed,independent,ready){
   const script=document.createElement('script');
   script.src=url;
   script.async=!!independent;
   if(failed)script.onerror=failed;
+  if(ready)script.onload=ready;
   document.body.appendChild(script);
  }
  window.addEventListener('xyz-viewer-loaded',function(){
   clearTimeout(limit);
   attach68('../v61/fx-buttons.js');
-  attach68('../v61/viewer-experience-music.js?v=65');
+  attach68('../v40/xyz-letter46.js');
+  attach68('../v61/viewer-experience-music.js?v=65',null,false,function(){
+   if(window.meshFX37)window.dispatchEvent(new Event('mesh-fx-ready'));
+  });
   attach68('../v19/viewer-starfield-v72.js?v=64',null,true);
   attach68('viewer-screen-fx25.js');
   attach68('viewer-atmosphere-v72.js?v=25');
  },{once:true});
- attach68('../v61/viewer55.js?v=68',function(){reportMoonBoot68('Не загрузился модуль Viewer.')});
+ attach68('../v61/viewer55.js?v=69',function(){reportMoonBoot68('Не загрузился модуль Viewer.')});
  attach68('../moon/moon-controls.js?v=68',null,true);
 }
 </script>
