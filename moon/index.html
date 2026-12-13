@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Другая сторона Луны · 3XyzMedia</title>
+<meta name="description" content="Луна в 3D с текущей фазой и рельефом по данным NASA. Облёт обратной стороны и пролёт вдоль терминатора.">
+<meta property="og:title" content="Другая сторона Луны · 3XyzMedia">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Луна в 3D с текущей фазой и рельефом по данным NASA.">
+<link rel="stylesheet" href="./moon.css">
+</head>
+<body>
+<main>
+<header>
+<p class="brand">3XyzMedia</p>
+<h1>Другая сторона Луны</h1>
+<p id="status" role="status">Загружаем рельеф Луны…</p>
+</header>
+<div id="viewport"></div>
+<footer>
+<nav aria-label="Ракурсы и эффекты">
+<button type="button" data-view="earth" disabled>С Земли</button>
+<button type="button" data-view="far" disabled>Обратная сторона</button>
+<button type="button" data-view="terminator" disabled>Терминатор</button>
+<button type="button" data-view="cycle" disabled>Месяц за 26 с</button>
+</nav>
+<div class="fineprint"><span>Вращение перетаскиванием · зум колесом или щипком</span><a href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener">NASA LRO · рельеф ×2,5</a></div>
+</footer>
+</main>
+<script type="module" src="./moon.js"></script>
+</body>
+</html>
