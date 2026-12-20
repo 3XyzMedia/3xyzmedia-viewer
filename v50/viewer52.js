@@ -34,6 +34,11 @@ function meshURL(value){
 const mesh36=meshURL(qs.get('model')||'https://3xyzmedia.github.io/3xyzmedia-viewer/glb-test/Cloc.glb');let drawMesh36;
 const model=mesh36||resolveModel(qs.get('model')||'SOY2.ply');
 const shared=decodeState(qs.get('v'))||(!qs.has('model')?{p:[0,0,0],m:[0,0,0],o:[0,0,0],u:'Y',d:200,me:1,ma:0,mv:65,meshFX37:true,mp:'https://3xyzmedia.github.io/3xyzmedia-viewer/assets/music/Midnight_Pulse.mp3',tour:[[0,0,0,0,0,0,200,0,0,0,0],[0,0,0,50,12,25,180,0,0,0,0]],ts:4}:{});
+if(window.xyzElkaBoot&&!qs.has('v'))Object.assign(shared,{
+ p:[0,0,0],m:[0,0,0],o:[-13,5,0],u:'Y',d:205,
+ ef:1,fm:1,fxButtons:[21,1,4,8],wx:'snow',wi:30,ws:.75,
+ ma:0,mv:30,me:1,mp:new URL('../elka/holiday.mp3',document.baseURI).href,
+});
 const initial={p:safeTriple(shared.p,[0,0,0]),o:safeTriple(shared.o,[0,0,0]),m:safeTriple(shared.m,[0,0,0]),d:limit(finite(shared.d,200)||200,1,1e7),u:['Z','-Z','Y','-Y','X','-X'].includes(shared.u)?shared.u:(mesh36?'Y':'Z'),s:limit(finite(shared.s,.25),.01,2),a:limit(finite(shared.a,.3),0,2),q:limit(finite(shared.q,0)|0,0,3),r:shared.r===undefined?1:Number(shared.r)};
                                                                
 const zoomPolicy={locked:!!shared.l,enabled:!!shared.dl,
@@ -239,6 +244,19 @@ if(lunarModel){
   moonLoadIssue('Луна: '+(e.message||'ошибка загрузки 3D.'));
   console.error(e);
  });
+}else if(window.xyzElkaBoot){
+ $('phase').textContent='Загрузка ёлки…';
+ import('../elka/public-vk.mjs').then(module=>module.openPublicElka(
+  $('pano'),()=>{
+   const [x,y,z]=camera.p.map((p,i)=>p+camera.m[i]);
+   return {...camMath(),axis:camera.u,target:{x,y,z}};
+  },
+  'https://raw.githubusercontent.com/3XyzMedia/3d-models/main/model/Elka.glb',
+ )).then(draw=>{
+  drawMesh36=draw;
+  window.dispatchEvent(new Event('mesh-fx-ready'));
+  window.xyzViewerLoaded();
+ }).catch(error=>{clearInterval(meter);showError('Ёлка: '+error.message);console.error(error);});
 }else if(mesh36){import(new URL('../v50/mesh52.js',document.baseURI).href).then(m=>{
  $('phase').textContent='Загрузка GLB…';
  return m.openMesh(mesh36,$('pano'),()=>({...camMath(),axis:camera.u}));

@@ -61,7 +61,10 @@ function drawFireworks(now){
   const nextR=[];
   for(const r of fwRockets){r.age+=dt;const dx=r.tx-r.x,dy=r.ty-r.y,dist=Math.hypot(dx,dy);const step=Math.min(dist,r.v*dt*2.2);r.x+=dx/(dist||1)*step;r.y+=dy/(dist||1)*step;
     fwCtx.globalAlpha=.9;fwCtx.strokeStyle=r.color;fwCtx.lineWidth=1.2;fwCtx.beginPath();fwCtx.moveTo(r.x,r.y+9);fwCtx.lineTo(r.x-dx/(dist||1)*9,r.y-dy/(dist||1)*9);fwCtx.stroke();fwCtx.fillStyle='#fff9df';fwCtx.beginPath();fwCtx.arc(r.x,r.y,1.7,0,Math.PI*2);fwCtx.fill();
-    if(dist<r.v*dt*2.6||r.age>95)burstFirework(r.tx,r.ty,r.color);else nextR.push(r);
+    if(dist<r.v*dt*2.6||r.age>95){
+      burstFirework(r.tx,r.ty,r.color);
+      if(typeof r.manual==='function')r.manual();
+    }else nextR.push(r);
   }
   fwRockets=nextR;
   const alive=[];
@@ -205,6 +208,17 @@ function start(){
     meteorFrame=requestAnimationFrame(drawMeteors);
   }
 }
+if(window.xyzElkaBoot)window.addEventListener('xyz-elka-firework',event=>{
+  if(window.__xyzViewFXOn===false)return;
+  const {x,y,onBurst}=event.detail;
+  launchFirework(x*innerWidth,y*innerHeight,onBurst);
+  if(!fwFrame){
+    resizeFireworks();
+    fwCanvas.style.display='block';
+    fwLast=0;
+    fwFrame=requestAnimationFrame(drawFireworks);
+  }
+});
 window.addEventListener('xyz-viewer-fx-off',stop);
 window.addEventListener('xyz-viewer-fx-on',start);
 window.addEventListener('resize',start);
