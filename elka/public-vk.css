@@ -1,0 +1,22 @@
+.xyz-elka body {
+  background: radial-gradient(ellipse at 50% 58%, #1a332a, #0d1e20 45%, #070e12 82%);
+}
+#elkaCountdown[hidden] { display: none; }
+#elkaCountdown {
+  position: fixed;
+  top: max(75px, calc(env(safe-area-inset-top) + 60px));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 45;
+  max-width: calc(100vw - 24px);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px 13px;
+  background: linear-gradient(120deg, #0b171c, #151124) padding-box,
+    linear-gradient(110deg, #5fffd1, #68b8ff 43%, #c77dff 70%, #ff7b99) border-box;
+  color: #ecfff7;
+  text-align: right;
+  font: 500 13px system-ui, sans-serif;
+  pointer-events: none;
+}
+#elkaCaption { color: #a7e6dd; }
+#elkaDigits { display: block; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }

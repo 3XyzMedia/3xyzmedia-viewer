@@ -10,6 +10,9 @@
 <script>
 window.xyzMoonBoot68=new URLSearchParams(location.search).get('model')==='https://3xyzmedia.github.io/3xyzmedia-viewer/moon/Moon.glb';
 if(window.xyzMoonBoot68)document.documentElement.classList.add('xyz-native-moon');
+const elkaName = new URLSearchParams(location.search).get('model') || '';
+window.xyzElkaBoot = /^(?:(?:https:\/\/raw\.githubusercontent\.com\/3XyzMedia\/3d-models\/main\/)?model\/)?Elka\.glb$/i.test(elkaName);
+if(window.xyzElkaBoot)document.documentElement.classList.add('xyz-elka');
 function xyzViewerStyle68(url){
  const link=document.createElement('link');
  link.rel='stylesheet';
@@ -21,6 +24,7 @@ function xyzViewerStyle68(url){
  document.head.appendChild(link);
 }
 xyzViewerStyle68('../v19/viewer.css?v=15');
+if(window.xyzElkaBoot)xyzViewerStyle68('../elka/public-vk.css');
 xyzViewerStyle68('../moon/moon-controls.css?v=69');
 </script>
 <style>
@@ -142,7 +146,7 @@ function bindVideoMusic52(video,music){
 bindVideoMusic52(document.getElementById('player'),document.getElementById('viewerAudio'));</script>
 <script>
 if(!window.xyzMoonBoot68){
- for(const path of ['xyz-fire-anchor20.js?v=30', 'xyz-lod-core16.js?v=15', '../v50/viewer52.js?v=69.1', '../v50/fx-buttons.js', '../v40/xyz-letter46.js', '../v19/viewer-experience.js?v=65', 'viewer-screen-fx25.js', 'viewer-atmosphere-v72.js?v=25', '../v19/viewer-starfield-v72.js?v=64', 'viewer-20k.js?v=26', 'viewer-v72-controls.js?v=15', 'viewer-fire-v72.js?v=15', 'xyz-native-fire16.js?v=15', 'xyz-video-window23.js?v=23', '../moon/moon-controls.js?v=68']){
+ for(const path of ['xyz-fire-anchor20.js?v=30', 'xyz-lod-core16.js?v=15', window.xyzElkaBoot?'../v50/viewer52.js?v=elka-vk1':'../v50/viewer52.js?v=69.1', window.xyzElkaBoot?'../v61/fx-buttons.js':'../v50/fx-buttons.js', '../v40/xyz-letter46.js', '../v19/viewer-experience.js?v=65', window.xyzElkaBoot?'viewer-screen-fx25.js?v=elka-vk1':'viewer-screen-fx25.js', 'viewer-atmosphere-v72.js?v=25', '../v19/viewer-starfield-v72.js?v=64', 'viewer-20k.js?v=26', 'viewer-v72-controls.js?v=15', 'viewer-fire-v72.js?v=15', 'xyz-native-fire16.js?v=15', 'xyz-video-window23.js?v=23', '../moon/moon-controls.js?v=68']){
   document.write('<script defer src="'+path+'"><\/script>');
  }
 }
