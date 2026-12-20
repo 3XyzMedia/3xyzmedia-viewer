@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070e12">
+  <meta name="description" content="Новогодняя 3D-ёлка. Покрути её и запусти салют с отсчётом до Нового года.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ёлка до полуночи · 3XyzMedia">
+  <meta property="og:description" content="Живая гирлянда, падающий снег и новогодний салют в 3D.">
+  <meta property="og:url" content="https://3xyzmedia.github.io/3xyzmedia-viewer/elka/">
+  <meta property="og:image" content="https://3xyzmedia.github.io/3xyzmedia-viewer/elka/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <title>Ёлка до полуночи · 3XyzMedia</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="viewer.mjs"></script>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <main id="scene" aria-label="Интерактивная новогодняя сцена"></main>
+  <header class="title">
+    <p>3XyzMedia</p>
+    <h1>Ёлка до полуночи</h1>
+  </header>
+  <aside id="elkaCountdown" aria-label="Новогодний отсчёт" hidden>
+    <span id="elkaCaption">До Нового года</span>
+    <time id="elkaDigits"></time>
+  </aside>
+  <p id="status" role="status">Загружается ёлка…</p>
+  <nav aria-label="Управление ёлкой">
+    <button id="play" type="button" aria-label="Вращение" aria-pressed="false" disabled>▶ PLAY</button>
+    <button id="elka" type="button" data-elka-trigger aria-label="Ёлка, отсчёт и салют" aria-pressed="false" disabled>ЁЛКА</button>
+    <button id="music" type="button" aria-label="Музыка" aria-pressed="false">♫ MP3</button>
+    <button id="home" type="button" aria-label="Вернуть исходный ракурс" disabled>⌂</button>
+  </nav>
+  <audio id="holiday" preload="none" loop src="holiday.mp3"></audio>
+</body>
+</html>
