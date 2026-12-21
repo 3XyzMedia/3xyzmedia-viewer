@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080914">
+  <title>Тропик Козерога · 3XyzMedia</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="viewer.mjs"></script>
+</head>
+<body>
+  <main id="pano" aria-label="Интерактивная Земля"></main>
+  <header id="heading" hidden>
+    <p id="detail"></p>
+    <h1 id="title"></h1>
+  </header>
+  <p id="status" role="status">Загрузка Земли…</p>
+  <nav id="controls" aria-label="Камера" hidden>
+    <button id="play" type="button" aria-label="Вращение" aria-pressed="false">▶ PLAY</button>
+    <button id="tour" type="button" aria-label="Пролёт камеры" aria-pressed="false" hidden>TOUR</button>
+    <button id="home" type="button" aria-label="Исходный вид">⌂</button>
+    <button id="fx" type="button" aria-label="Эффекты" aria-pressed="true">FX ON</button>
+  </nav>
+  <nav id="modes" aria-label="Виды Земли" hidden></nav>
+</body>
+</html>
