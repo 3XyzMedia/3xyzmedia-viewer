@@ -1,5 +1,5 @@
-import { heroPose, openTropic } from './scene.mjs';
-import { modeLabels, defaultButtons } from './public-share.mjs';
+import { heroPose, openTropic } from './scene.mjs?v=2';
+import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=2';
 
 const $=id=>document.getElementById(id);
 const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -47,23 +47,24 @@ async function start(){
     $('status').textContent='Открой ссылку на сцену, созданную автором в 3XyzMedia Studio.';
     return;
   }
-  const initialMode=Object.hasOwn(modeLabels,shared.mode)?shared.mode:'hero';
+  const available=Array.isArray(shared.buttons)?defaultButtons.filter(mode=>shared.buttons.includes(mode)):defaultButtons;
+  const initialMode=available.includes(shared.mode)?shared.mode:'hero';
   const authored=pose(shared);
   let view=pose(shared);
-  let playing=shared.play===true, fx=shared.fx!==false, touring=false, last=0;
+  let playing=shared.play!==false, fx=shared.fx!==false, touring=false, last=0;
   let tourElapsed=0,tourFrame=0;
   const speed=finite(shared.speed,6,.5,20);
   const tour=Array.isArray(shared.tour)?shared.tour.slice(0,100).filter(p=>Array.isArray(p)&&p.length>=10&&p.slice(0,10).every(Number.isFinite)):[];
   const seconds=finite(shared.seconds,5,2,20);
   const scene=await openTropic($('pano'),()=>makeCamera(view),{
     effects:()=>fx,
+    onMode:sync,
     heading:()=>view.o[0],
     setOrbit(next){view=pose(next);},
     report(heading,line){$('title').textContent=heading;$('detail').textContent=line;$('detail').hidden=!line;},
   });
   scene.tune(shared);
   if(initialMode!=='hero')scene.viewMode(initialMode,false);
-  const available=Array.isArray(shared.buttons)?defaultButtons.filter(mode=>shared.buttons.includes(mode)):defaultButtons;
   for(const mode of available){
     const button=document.createElement('button');
     button.type='button';
@@ -91,12 +92,35 @@ async function start(){
   $('home').addEventListener('click',()=>{
     touring=false;
     view=pose(authored);
-    if(scene.mode===initialMode&&scene.mode==='almucantar')scene.viewMode('hero',false);
-    scene.viewMode(initialMode,false);
+    scene.viewMode('hero',false);
+    if(initialMode!=='hero')scene.viewMode(initialMode,false);
     sync();
     scene.draw(performance.now(),true);
   });
   $('fx').addEventListener('click',()=>{fx=!fx;sync();scene.draw(performance.now(),true);});
+  const music=publicMusic(shared.music);
+  if(music){
+    const audio=$('audio'), button=$('music');
+    audio.src=music;
+    audio.volume=finite(shared.volume,65,0,100)/100;
+    button.hidden=false;
+    const playMusic=()=>audio.play().catch(()=>{});
+    const syncMusic=()=>{
+      button.setAttribute('aria-pressed',String(!audio.paused));
+      button.textContent=audio.paused?'♫ MP3':'Ⅱ MP3';
+    };
+    button.addEventListener('click',()=>audio.paused?playMusic():audio.pause());
+    audio.addEventListener('play',syncMusic);
+    audio.addEventListener('pause',syncMusic);
+    if(shared.gesture===true){
+      const startMusic=event=>{
+        if(!event.isTrusted)return;
+        document.removeEventListener('click',startMusic);
+        if(!button.contains(event.target)&&audio.paused)playMusic();
+      };
+      document.addEventListener('click',startMusic);
+    }
+  }
   function zoom(scale){view.d=limit(view.d*scale,92,1600);}
   const surface=$('pano');
   surface.addEventListener('wheel',event=>{
