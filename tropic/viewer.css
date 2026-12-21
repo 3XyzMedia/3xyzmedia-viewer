@@ -24,3 +24,11 @@ button:focus-visible { outline: 2px solid #edeeff; outline-offset: 3px; }
 @media(max-width:670px) {
   #heading { left: 12px; bottom: calc(115px + env(safe-area-inset-bottom)); max-width: min(88vw,350px); }
 }
+
+.tropic-annotations { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.tropic-annotations span {
+  position: absolute; transform: translate(-50%,-50%); white-space: nowrap;
+  padding: 3px 7px; border-radius: 4px; background: #070a17d9; color: #e3f7ff;
+  font: 650 clamp(10px,1vw,14px)/1.2 system-ui,sans-serif;
+}
+.tropic-annotations [hidden] { display: none !important; }
