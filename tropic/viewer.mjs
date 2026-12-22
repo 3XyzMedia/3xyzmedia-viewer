@@ -1,5 +1,5 @@
-import { heroPose, openTropic } from './scene.mjs?v=5';
-import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=5';
+import { heroPose, openTropic } from './scene.mjs?v=6';
+import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=6';
 import {makeFlight} from './flights.mjs?v=5';
 
 const $=id=>document.getElementById(id);

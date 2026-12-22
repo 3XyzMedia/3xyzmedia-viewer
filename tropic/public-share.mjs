@@ -29,7 +29,7 @@ export function publicShare(source) {
   };
   const token=btoa(JSON.stringify(data)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const url = new URL('https://3xyzmedia.github.io/3xyzmedia-viewer/tropic/');
-  url.searchParams.set('rev','5');
+  url.searchParams.set('rev','6');
   url.searchParams.set('t',token);
   return url.href;
 }

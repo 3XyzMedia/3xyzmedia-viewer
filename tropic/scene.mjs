@@ -4394,21 +4394,17 @@ async function K5(i, e, t) {
     const distance = Math.max(He+1,n0.clone().sub(u.position).dot(direction));
     const tangent = Math.tan(u.fov * he / 2);
     const earthRadiusX = He / (Math.sqrt(distance * distance-He*He) * tangent * u.aspect);
-    const wide = u.aspect > 1.1;
-    const westRoom = Math.max(0,earth.x-earthRadiusX+.94);
-    const eastRoom = Math.max(0,.94-earth.x-earthRadiusX);
-    const useEast = westRoom < .34 && eastRoom > westRoom;
-    const room = useEast ? eastRoom : westRoom;
-    const boxHeight = wide ? .46 : .34;
-    const boxWidth = boxHeight * capricornSize.x / (capricornSize.y * u.aspect);
-    const width = Math.min(boxWidth, room > .24 ? room * .86 : (wide ? .32 : .47));
+    const boxHeight = zt.lerp(.34, .46, ft(u.aspect, .8, 1.35));
+    const width = Math.min(.42, boxHeight * capricornSize.x / (capricornSize.y * u.aspect));
     const height = width * capricornSize.y * u.aspect / capricornSize.x;
-    const gap=.055;
-    const edge=useEast?earth.x+earthRadiusX:earth.x-earthRadiusX;
-    const near=useEast?edge+gap+width*.5:edge-gap-width*.5;
-    const diagonal=earth.x+(useEast?1:-1)*.36;
-    const x=ve(room>.24?near:diagonal,-.94+width*.5,.94-width*.5);
-    const y=room>.24?(inFlyby?.15:.21):ve(earth.y+earthRadiusX*u.aspect*.86+height*.48,.30,.71);
+    // Keep the figure to the left. When space runs out, slide it up along the limb.
+    const westEdge = earth.x - earthRadiusX;
+    const minX = -.94 + width * .5;
+    const near = westEdge - .055 - width * .5;
+    const x = ve(near, minX, .94 - width * .5);
+    const rise = ft(minX - near, -.06, .30);
+    const upperLeft = ve(earth.y + earthRadiusX * u.aspect * .86 + height * .48, .30, .71);
+    const y = zt.lerp(inFlyby ? .15 : .21, upperLeft, rise);
     const depth = 46, half = depth*tangent;
     const scale = height*half/capricornSize.y*growth;
     Z.quaternion.copy(u.quaternion);
@@ -4691,6 +4687,13 @@ async function K5(i, e, t) {
       const bow = t0.shot(ve((seconds - 2.8) / 6.7, 0, 1), o, portrait);
       if (seconds < 7.65) return In(flyby, bow, ue(seconds, 3.1, 4.85));
       const bear = W.shot(ve((seconds - 7.35) / 8.1, 0, 1), o, portrait);
+      if (!o) {
+        // Begin looking left of the Bear and sweep right to reveal it at the frame edge.
+        const sight = bear.aim.clone().sub(bear.cam);
+        const right = sight.clone().cross(bear.up).normalize();
+        const settle = ue(seconds, rt.bear, rt.bear + 2.15);
+        bear.aim.addScaledVector(right, -.49 * sight.length() * (1 - settle));
+      }
       return In(bow, bear, ue(seconds, 7.65, 9.55));
     }
     if (mode === "solstice") {
@@ -4846,7 +4849,8 @@ async function K5(i, e, t) {
         i0.position.copy(
           Ze(fi, -23 + 188 * ve((w - 0.22) / 3.8, 0, 1), He + 2.35),
         ));
-    const bearProgress = E0 && w >= rt.bear ? ve((w - rt.bear)/5.05, 0, 1) : -1;
+    const bearStart = rt.bear - .4;
+    const bearProgress = E0 && w >= bearStart ? ve((w - bearStart)/5.45, 0, 1) : -1;
     const bowProgress = E0 && w >= rt.bow && w < rt.bear + .5 ? ve((w - rt.bow)/4.85, 0, 1) : -1;
     W.show(bearProgress, o ? 0 : j);
     t0.show(bowProgress, o ? 0 : j);
@@ -4887,7 +4891,8 @@ async function K5(i, e, t) {
       }
     } else if (E0) {
       if (w < rt.bow) a0("22 декабря", "Тропик Козерога · 23,44° ю. ш.");
-      else if (w < rt.bear) a0("Стрелец", "Найди «чайник» из восьми звёзд рядом с луком");
+      else if (w < rt.bear - .6) a0("Стрелец", "Найди «чайник» из восьми звёзд рядом с луком");
+      else if (w < rt.bear + 1.15) a0("Где твой медведь?", "");
       else a0("Большая Медведица", "Четыре звезды рисуют чашу Ковша, три — его ручку");
     } else a0("Тропик Козерога", "");
     v ? v.render() : c.render(h, u);
