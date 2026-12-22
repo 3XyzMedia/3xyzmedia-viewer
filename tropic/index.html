@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080914">
   <title>Тропик Козерога · 3XyzMedia</title>
-  <link rel="stylesheet" href="viewer.css?v=3">
-  <script type="module" src="viewer.mjs?v=3"></script>
+  <link rel="stylesheet" href="viewer.css?v=4">
+  <script type="module" src="viewer.mjs?v=4"></script>
 </head>
 <body>
   <main id="pano" aria-label="Интерактивная Земля"></main>
@@ -14,6 +14,10 @@
     <p id="detail"></p>
     <h1 id="title"></h1>
   </header>
+  <label id="arc-controls" class="tropic-arc-controls" hidden for="arc-altitude">
+    Высота дуги <output id="arc-value">30°</output>
+    <input id="arc-altitude" type="range" min="5" max="75" step="1" value="30">
+  </label>
   <p id="status" role="status">Загрузка Земли…</p>
   <nav id="controls" aria-label="Камера" hidden>
     <button id="play" type="button" aria-label="Вращение" aria-pressed="false">▶ PLAY</button>
