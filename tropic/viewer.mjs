@@ -1,5 +1,6 @@
-import { heroPose, openTropic } from './scene.mjs?v=2';
-import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=2';
+import { heroPose, openTropic } from './scene.mjs?v=3';
+import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=3';
+import {makeFlight} from './flights.mjs?v=3';
 
 const $=id=>document.getElementById(id);
 const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -56,8 +57,20 @@ async function start(){
   const speed=finite(shared.speed,6,.5,20);
   const tour=Array.isArray(shared.tour)?shared.tour.slice(0,100).filter(p=>Array.isArray(p)&&p.length>=10&&p.slice(0,10).every(Number.isFinite)):[];
   const seconds=finite(shared.seconds,5,2,20);
+  const starFlight=makeFlight(shared.starFlight,false), warp=makeFlight(shared.warp,true);
+  const travel=[
+    {layer:starFlight,button:$('star-flight'),enabled:shared.starFlight?.on===true},
+    {layer:warp,button:$('warp'),enabled:shared.warp?.on===true},
+  ].filter(item=>item.layer);
+  function syncFlights(){
+    for(const item of travel){
+      item.layer.set(fx&&item.enabled&&!document.hidden);
+      item.button.setAttribute('aria-pressed',String(fx&&item.enabled));
+    }
+  }
   const scene=await openTropic($('pano'),()=>makeCamera(view),{
     effects:()=>fx,
+    skyLayers:{stars:starFlight,warp},
     onMode:sync,
     heading:()=>view.o[0],
     setOrbit(next){view=pose(next);},
@@ -97,7 +110,16 @@ async function start(){
     sync();
     scene.draw(performance.now(),true);
   });
-  $('fx').addEventListener('click',()=>{fx=!fx;sync();scene.draw(performance.now(),true);});
+  $('fx').addEventListener('click',()=>{fx=!fx;sync();syncFlights();scene.draw(performance.now(),true);});
+  for(const item of travel){
+    item.button.hidden=false;
+    item.button.addEventListener('click',()=>{
+      item.enabled=!item.enabled;
+      syncFlights();scene.draw(performance.now(),true);
+    });
+  }
+  document.addEventListener('visibilitychange',syncFlights);
+  syncFlights();
   const music=publicMusic(shared.music);
   if(music){
     const audio=$('audio'), button=$('music');
@@ -121,7 +143,11 @@ async function start(){
       document.addEventListener('click',startMusic);
     }
   }
-  function zoom(scale){view.d=limit(view.d*scale,92,1600);}
+  function zoom(scale){
+    const next=limit(view.d*scale,92,1600);
+    scene.moveDuringEffect(0,0,next/view.d);
+    view.d=next;
+  }
   const surface=$('pano');
   surface.addEventListener('wheel',event=>{
     event.preventDefault();touring=false;sync();zoom(Math.exp(event.deltaY*.0018));scene.draw();
@@ -140,11 +166,14 @@ async function start(){
       const a=distanceBetween(from,other),b=distanceBetween(to,other);
       if(a>8&&b>8)zoom(a/b);
     }else{
-      view.o[0]=wrap(view.o[0]-(to.x-from.x)*.34);
-      view.o[1]=limit(view.o[1]+(to.y-from.y)*.27,-89.5,89.5);
+      const yaw=-(to.x-from.x)*.34;
+      const pitch=limit(view.o[1]+(to.y-from.y)*.27,-89.5,89.5);
+      scene.moveDuringEffect(yaw,pitch-view.o[1]);
+      view.o[0]=wrap(view.o[0]+yaw);
+      view.o[1]=pitch;
     }
     pointers.set(event.pointerId,to);
-    scene.draw();
+    scene.draw(performance.now(),true);
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(type,event=>pointers.delete(event.pointerId));
   function frame(now){
