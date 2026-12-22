@@ -32,3 +32,5 @@ button:focus-visible { outline: 2px solid #edeeff; outline-offset: 3px; }
   font: 650 clamp(10px,1vw,14px)/1.2 system-ui,sans-serif;
 }
 .tropic-annotations [hidden] { display: none !important; }
+
+.tropic-annotations span { max-width:32vw; white-space:normal; text-align:center; text-wrap:balance; }

@@ -22,6 +22,8 @@ export function publicShare(source) {
     clouds:author.clouds, glow:author.glow, lat:author.lat, lon:author.lon, height:author.height,
     p:source.p, m:source.m, o:source.o, d:source.d, u:source.u,
     play:!!source.b, speed:source.w, fx:source.fm!==0,
+    starFlight:source.sk==='flight'?{on:true,count:source.fc,speed:source.fs}:undefined,
+    warp:source.h70?{on:true,count:source.hc70,speed:source.hs70,density:source.hd70}:undefined,
     tour:source.tour?.map(point=>point.map(n=>Math.round(n*1000)/1000)),
     seconds:source.ts, stops:!!source.tp,
   };
