@@ -47,3 +47,13 @@ html[data-tropic-mode="solstice"] #heading h1 { font-size:clamp(20px,2.4vw,36px)
 @media (max-width:670px) {
   html[data-tropic-mode="solstice"] #heading { top:124px; right:10px; max-width:74vw; }
 }
+
+.tropic-arc-controls {
+  position:fixed; z-index:39; right:clamp(12px,3vw,42px); bottom:max(113px,20vh);
+  display:grid; grid-template-columns:1fr auto; gap:5px 14px; align-items:center;
+  padding:8px 11px; color:#d5faff; background:#0b1528f0;
+  border:1px solid #5b8ca6; border-radius:7px; font:600 13px system-ui,sans-serif;
+}
+.tropic-arc-controls[hidden] {display:none;}
+.tropic-arc-controls input {grid-column:1 / -1; width:clamp(115px,14vw,200px); accent-color:#6fe5ff; margin:0;}
+@media(max-width:670px) { .tropic-arc-controls { bottom:auto; top:118px; right:10px; } }

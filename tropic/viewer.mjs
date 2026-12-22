@@ -1,6 +1,6 @@
-import { heroPose, openTropic } from './scene.mjs?v=3';
-import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=3';
-import {makeFlight} from './flights.mjs?v=3';
+import { heroPose, openTropic } from './scene.mjs?v=4';
+import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=4';
+import {makeFlight} from './flights.mjs?v=4';
 
 const $=id=>document.getElementById(id);
 const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -48,6 +48,9 @@ async function start(){
     $('status').textContent='Открой ссылку на сцену, созданную автором в 3XyzMedia Studio.';
     return;
   }
+  const arcAltitude=$('arc-altitude');
+  arcAltitude.value=String(finite(shared.height,30,5,75));
+  $('arc-value').textContent=arcAltitude.value+'°';
   const available=Array.isArray(shared.buttons)?defaultButtons.filter(mode=>shared.buttons.includes(mode)):defaultButtons;
   const initialMode=available.includes(shared.mode)?shared.mode:'hero';
   const authored=pose(shared);
@@ -93,8 +96,13 @@ async function start(){
     $('tour').textContent=touring?'■ TOUR':'TOUR';
     $('fx').setAttribute('aria-pressed',String(fx));
     $('fx').textContent=fx?'FX ON':'FX OFF';
+    $('arc-controls').hidden=scene.mode!=='almucantar';
     for(const button of $('modes').children)button.setAttribute('aria-pressed',String(button.dataset.mode===scene.mode));
   }
+  arcAltitude.addEventListener('input',()=>{
+    $('arc-value').textContent=arcAltitude.value+'°';
+    scene.tune({height:arcAltitude.valueAsNumber});
+  });
   $('play').addEventListener('click',()=>{touring=false;playing=!playing;sync();});
   $('tour').hidden=tour.length<2;
   $('tour').addEventListener('click',()=>{
@@ -114,8 +122,10 @@ async function start(){
   for(const item of travel){
     item.button.hidden=false;
     item.button.addEventListener('click',()=>{
-      item.enabled=!item.enabled;
-      syncFlights();scene.draw(performance.now(),true);
+      const activate=!item.enabled||!fx;
+      for(const entry of travel)entry.enabled=entry===item&&activate;
+      if(activate)fx=true;
+      sync();syncFlights();scene.draw(performance.now(),true);
     });
   }
   document.addEventListener('visibilitychange',syncFlights);
