@@ -1,6 +1,6 @@
-import { heroPose, openTropic } from './scene.mjs?v=4';
-import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=4';
-import {makeFlight} from './flights.mjs?v=4';
+import { heroPose, openTropic } from './scene.mjs?v=5';
+import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=5';
+import {makeFlight} from './flights.mjs?v=5';
 
 const $=id=>document.getElementById(id);
 const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -61,15 +61,10 @@ async function start(){
   const tour=Array.isArray(shared.tour)?shared.tour.slice(0,100).filter(p=>Array.isArray(p)&&p.length>=10&&p.slice(0,10).every(Number.isFinite)):[];
   const seconds=finite(shared.seconds,5,2,20);
   const starFlight=makeFlight(shared.starFlight,false), warp=makeFlight(shared.warp,true);
-  const travel=[
-    {layer:starFlight,button:$('star-flight'),enabled:shared.starFlight?.on===true},
-    {layer:warp,button:$('warp'),enabled:shared.warp?.on===true},
-  ].filter(item=>item.layer);
   function syncFlights(){
-    for(const item of travel){
-      item.layer.set(fx&&item.enabled&&!document.hidden);
-      item.button.setAttribute('aria-pressed',String(fx&&item.enabled));
-    }
+    const running=fx&&!document.hidden;
+    starFlight?.set(running);
+    warp?.set(running);
   }
   const scene=await openTropic($('pano'),()=>makeCamera(view),{
     effects:()=>fx,
@@ -119,15 +114,6 @@ async function start(){
     scene.draw(performance.now(),true);
   });
   $('fx').addEventListener('click',()=>{fx=!fx;sync();syncFlights();scene.draw(performance.now(),true);});
-  for(const item of travel){
-    item.button.hidden=false;
-    item.button.addEventListener('click',()=>{
-      const activate=!item.enabled||!fx;
-      for(const entry of travel)entry.enabled=entry===item&&activate;
-      if(activate)fx=true;
-      sync();syncFlights();scene.draw(performance.now(),true);
-    });
-  }
   document.addEventListener('visibilitychange',syncFlights);
   syncFlights();
   const music=publicMusic(shared.music);

@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080914">
   <title>Тропик Козерога · 3XyzMedia</title>
-  <link rel="stylesheet" href="viewer.css?v=4">
-  <script type="module" src="viewer.mjs?v=4"></script>
+  <link rel="stylesheet" href="viewer.css?v=5">
+  <script src="flight-renderers.js?v=5"></script>
+  <script type="module" src="viewer.mjs?v=5"></script>
 </head>
 <body>
   <main id="pano" aria-label="Интерактивная Земля"></main>
@@ -24,8 +25,6 @@
     <button id="tour" type="button" aria-label="Пролёт камеры" aria-pressed="false" hidden>TOUR</button>
     <button id="home" type="button" aria-label="Исходный вид">⌂</button>
     <button id="fx" type="button" aria-label="Эффекты" aria-pressed="true">FX ON</button>
-    <button id="star-flight" type="button" aria-pressed="false" hidden>Сквозь звёзды</button>
-    <button id="warp" type="button" aria-pressed="false" hidden>Сквозь космос</button>
     <button id="music" type="button" aria-label="Музыка" aria-pressed="false" hidden>♫ MP3</button>
   </nav>
   <audio id="audio" preload="none" loop></audio>

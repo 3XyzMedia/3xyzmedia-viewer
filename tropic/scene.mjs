@@ -4060,7 +4060,6 @@ void main(){
  color+=strength*band*vec3(.041,.019,.073)*haze*haze;
  color=max(vec3(0.),mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,saturation));
  vec2 screen=gl_FragCoord.xy/viewport;
- if(showStudioStars||showStudioWarp) color*=.63;
  if(showStudioSky){
    vec4 layer=texture2D(studioSky,screen);
    color=mix(color,layer.rgb,layer.a);
@@ -4404,8 +4403,12 @@ async function K5(i, e, t) {
     const boxWidth = boxHeight * capricornSize.x / (capricornSize.y * u.aspect);
     const width = Math.min(boxWidth, room > .24 ? room * .86 : (wide ? .32 : .47));
     const height = width * capricornSize.y * u.aspect / capricornSize.x;
-    const x = useEast ? .92-width*.5 : -.92+width*.5;
-    const y = room > .24 ? (inFlyby ? .15 : .24) : .59;
+    const gap=.055;
+    const edge=useEast?earth.x+earthRadiusX:earth.x-earthRadiusX;
+    const near=useEast?edge+gap+width*.5:edge-gap-width*.5;
+    const diagonal=earth.x+(useEast?1:-1)*.36;
+    const x=ve(room>.24?near:diagonal,-.94+width*.5,.94-width*.5);
+    const y=room>.24?(inFlyby?.15:.21):ve(earth.y+earthRadiusX*u.aspect*.86+height*.48,.30,.71);
     const depth = 46, half = depth*tangent;
     const scale = height*half/capricornSize.y*growth;
     Z.quaternion.copy(u.quaternion);
@@ -4624,7 +4627,7 @@ async function K5(i, e, t) {
       return;
     }
     if (Object.hasOwn(dl, j)) {
-      if (D0 === j) {
+      if (D0 === j && j !== "solstice") {
         te();
         return;
       }
@@ -4694,9 +4697,10 @@ async function K5(i, e, t) {
       const solar = xs(seconds);
       const approach = ue(seconds, .15, solarArrival + .85);
       const orbitDelay = (o ? 0 : 7 * Math.sin(Math.max(0, seconds - 3.5) * .64) * ue(seconds, 3.5, 6));
-      const frameLongitude = solar.longitude + 55 - 17 * approach + orbitDelay;
+      const frameLongitude = solar.longitude + 48 - 15 * approach + orbitDelay;
       const aim = Ze(solar.latitude, solar.longitude, portrait ? 21 : 15);
-      return fs(7 - 20 * approach, frameLongitude, (318 - 15 * approach) * zoom, -7, aim);
+      aim.y -= portrait ? 6 : 8;
+      return fs(3 - 20 * approach, frameLongitude, (318 - 15 * approach) * zoom, -7, aim);
     }
     if (mode === "terminator")
       return fs(6, pi.lon + 74 + 14 * ue(seconds, 0, 6), (245 - 10 * ue(seconds, 2, 5)) * zoom, -13);
