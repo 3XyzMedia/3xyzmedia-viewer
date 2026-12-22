@@ -34,3 +34,16 @@ button:focus-visible { outline: 2px solid #edeeff; outline-offset: 3px; }
 .tropic-annotations [hidden] { display: none !important; }
 
 .tropic-annotations span { max-width:32vw; white-space:normal; text-align:center; text-wrap:balance; }
+
+html[data-tropic-mode="solstice"] #heading,
+html[data-tropic-mode="almucantar"] #heading {
+  background: #070a17d9; padding: 8px 11px; border-radius: 7px;
+}
+html[data-tropic-mode="solstice"] #heading {
+  left:auto; right: clamp(12px,3vw,54px); bottom:auto; top:76px;
+  max-width:min(38vw,460px); text-align:right;
+}
+html[data-tropic-mode="solstice"] #heading h1 { font-size:clamp(20px,2.4vw,36px); }
+@media (max-width:670px) {
+  html[data-tropic-mode="solstice"] #heading { top:124px; right:10px; max-width:74vw; }
+}
