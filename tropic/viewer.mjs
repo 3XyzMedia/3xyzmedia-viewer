@@ -1,5 +1,5 @@
 import { heroPose, openTropic } from './scene.mjs?v=6';
-import { modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=6';
+import { cleanLabel, defaultLabelFile, modeLabels, defaultButtons, publicMusic } from './public-share.mjs?v=7';
 import {makeFlight} from './flights.mjs?v=5';
 
 const $=id=>document.getElementById(id);
@@ -38,9 +38,29 @@ function makeCamera(view){
   const cam=add(target,mul(forward,-view.d));
   const right=normalize(cross(forward,[0,1,0]));
   const up=normalize(cross(right,forward));
-  return {target:vector(target),cam:vector(cam),up:vector(add(mul(up,Math.cos(roll)),mul(right,-Math.sin(roll))))};
+  return {
+    target:vector(target),cam:vector(cam),f:vector(forward),
+    right:vector(add(mul(right,Math.cos(roll)),mul(up,Math.sin(roll)))),
+    up:vector(add(mul(up,Math.cos(roll)),mul(right,-Math.sin(roll)))),
+  };
 }
 function distanceBetween(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+
+function drawAxes(canvas,{right,up}){
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,132,132);
+  ctx.beginPath();ctx.arc(66,66,49,0,Math.PI*2);
+  ctx.fillStyle='rgba(5,8,14,.64)';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;ctx.stroke();
+  for(const [axis,color] of [['x','#ff4747'],['y','#55e477'],['z','#4aa3ff']]){
+    const x=66+right[axis]*40,y=66-up[axis]*40;
+    ctx.beginPath();ctx.moveTo(66,66);ctx.lineTo(x,y);
+    ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    ctx.font='bold 14px Arial';ctx.fillText(axis.toUpperCase(),x+6,y+5);
+  }
+  ctx.beginPath();ctx.arc(66,66,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+}
 
 async function start(){
   const shared=readShared();
@@ -55,7 +75,7 @@ async function start(){
   const initialMode=available.includes(shared.mode)?shared.mode:'hero';
   const authored=pose(shared);
   let view=pose(shared);
-  let playing=shared.play!==false, fx=shared.fx!==false, touring=false, last=0;
+  let playing=shared.play!==false, fx=shared.fx!==false, touring=false, last=0, axes=shared.axes===true;
   let tourElapsed=0,tourFrame=0;
   const speed=finite(shared.speed,6,.5,20);
   const tour=Array.isArray(shared.tour)?shared.tour.slice(0,100).filter(p=>Array.isArray(p)&&p.length>=10&&p.slice(0,10).every(Number.isFinite)):[];
@@ -74,6 +94,73 @@ async function start(){
     setOrbit(next){view=pose(next);},
     report(heading,line){$('title').textContent=heading;$('detail').textContent=line;$('detail').hidden=!line;},
   });
+  const label=cleanLabel(shared.label??{brand:true});
+  const brand=$('brand'),labelButton=document.createElement('button'),effectStatus=$('effect-status');
+  let labelEngine,labelLoad,labelRequested=false,labelRun=0;
+  labelButton.type='button';
+  labelButton.textContent='LABEL';
+  labelButton.setAttribute('aria-pressed','false');
+  function setLabelBusy(busy){
+    for(const button of [brand,labelButton])button.setAttribute('aria-busy',String(busy));
+  }
+  function resetLabelUI(){
+    labelRequested=false;
+    labelButton.setAttribute('aria-pressed','false');
+    setLabelBusy(false);
+  }
+  function stopLabel(){
+    labelRun++;
+    resetLabelUI();
+    labelEngine?.stop();
+    effectStatus.hidden=true;
+  }
+  function reportLabelError(message){
+    resetLabelUI();
+    effectStatus.textContent=message;
+    effectStatus.hidden=false;
+  }
+  if(label.brand||label.shortcut)window.addEventListener('mesh-fx-error',event=>{
+    if(labelRequested)reportLabelError(event.detail);
+  });
+  async function toggleLabel(){
+    if(!fx)return;
+    if(labelRequested){stopLabel();return;}
+    const run=++labelRun;
+    labelRequested=true;
+    effectStatus.hidden=true;
+    setLabelBusy(true);
+    try {
+      if(!labelLoad){
+        window.meshControl40=(id)=>label.controls[id];
+        window.XYZViewer={params:new URLSearchParams(label.color?{gpucolor:label.color}:{})};
+        const target=label.target||new URL('../v19/'+defaultLabelFile,import.meta.url);
+        labelLoad=import('../v50/mesh-fx52.js').then(({meshFX})=>{
+          labelEngine=scene.connectEffects(meshFX,{
+            label:target,
+            savedBasis:()=>label.front?makeCamera({...view,o:[label.front.yaw,label.front.pitch,label.front.roll??view.o[2]]}):null,
+            onStop:resetLabelUI,
+          });
+          return labelEngine;
+        }).catch(error=>{labelLoad=null;throw error;});
+      }
+      const engine=await labelLoad;
+      if(run!==labelRun||!labelRequested||!fx)return;
+      if(scene.mode!=='hero')scene.viewMode('hero',false);
+      await engine.start('morph');
+      if(run!==labelRun)return;
+      labelRequested=engine.mode==='morph';
+      labelButton.setAttribute('aria-pressed',String(labelRequested));
+      setLabelBusy(false);
+    }catch(error){
+      if(run===labelRun&&labelRequested)reportLabelError('Не удалось запустить LABEL 20K. '+error.message);
+    }
+  }
+  brand.title=label.brand?'3XyzMedia — раскрыть рамку / LABEL':'3XyzMedia — раскрыть рамку';
+  brand.addEventListener('click',()=>{
+    brand.setAttribute('aria-expanded',String(brand.classList.toggle('expanded')));
+    if(label.brand)toggleLabel();
+  });
+  labelButton.addEventListener('click',toggleLabel);
   scene.tune(shared);
   if(initialMode!=='hero')scene.viewMode(initialMode,false);
   for(const mode of available){
@@ -81,24 +168,32 @@ async function start(){
     button.type='button';
     button.dataset.mode=mode;
     button.textContent=modeLabels[mode];
-    button.addEventListener('click',()=>{touring=false;scene.viewMode(mode);sync();scene.draw(performance.now(),true);});
+    button.addEventListener('click',()=>{stopLabel();touring=false;scene.viewMode(mode);sync();scene.draw(performance.now(),true);});
     $('modes').append(button);
   }
+  if(label.shortcut)$('modes').append(labelButton);
   function sync(){
     $('play').setAttribute('aria-pressed',String(playing));
+    $('play').classList.toggle('active',playing);
     $('play').textContent=playing?'■ STOP':'▶ PLAY';
     $('tour').setAttribute('aria-pressed',String(touring));
-    $('tour').textContent=touring?'■ TOUR':'TOUR';
-    $('fx').setAttribute('aria-pressed',String(fx));
-    $('fx').textContent=fx?'FX ON':'FX OFF';
+    $('tour').classList.toggle('active',touring);
+    $('tour').textContent=touring?'■ TOUR':'🎬 TOUR';
+    $('fxToggle').setAttribute('aria-pressed',String(fx));
+    $('fxToggle').classList.toggle('off',!fx);
+    $('fxToggle').textContent=fx?'FX ON':'FX OFF';
+    $('axes').setAttribute('aria-pressed',String(axes));
+    $('axes').classList.toggle('active',axes);
+    $('axesCanvas').hidden=!axes;
     $('arc-controls').hidden=scene.mode!=='almucantar';
-    for(const button of $('modes').children)button.setAttribute('aria-pressed',String(button.dataset.mode===scene.mode));
+    for(const button of $('modes').querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===scene.mode));
   }
   arcAltitude.addEventListener('input',()=>{
     $('arc-value').textContent=arcAltitude.value+'°';
     scene.tune({height:arcAltitude.valueAsNumber});
   });
   $('play').addEventListener('click',()=>{touring=false;playing=!playing;sync();});
+  $('axes').addEventListener('click',()=>{axes=!axes;sync();});
   $('tour').hidden=tour.length<2;
   $('tour').addEventListener('click',()=>{
     touring=!touring;
@@ -106,6 +201,7 @@ async function start(){
     sync();
   });
   $('home').addEventListener('click',()=>{
+    stopLabel();
     touring=false;
     view=pose(authored);
     scene.viewMode('hero',false);
@@ -113,19 +209,20 @@ async function start(){
     sync();
     scene.draw(performance.now(),true);
   });
-  $('fx').addEventListener('click',()=>{fx=!fx;sync();syncFlights();scene.draw(performance.now(),true);});
+  $('fxToggle').addEventListener('click',()=>{fx=!fx;if(!fx)stopLabel();sync();syncFlights();scene.draw(performance.now(),true);});
   document.addEventListener('visibilitychange',syncFlights);
   syncFlights();
   const music=publicMusic(shared.music);
   if(music){
-    const audio=$('audio'), button=$('music');
+    const audio=$('audio'), button=$('mp3');
     audio.src=music;
     audio.volume=finite(shared.volume,65,0,100)/100;
     button.hidden=false;
     const playMusic=()=>audio.play().catch(()=>{});
     const syncMusic=()=>{
       button.setAttribute('aria-pressed',String(!audio.paused));
-      button.textContent=audio.paused?'♫ MP3':'Ⅱ MP3';
+      button.classList.toggle('active',!audio.paused);
+      button.textContent=audio.paused?'▶/ MP3':'Ⅱ MP3';
     };
     button.addEventListener('click',()=>audio.paused?playMusic():audio.pause());
     audio.addEventListener('play',syncMusic);
@@ -191,12 +288,15 @@ async function start(){
       view.o[0]=wrap(view.o[0]-speed*dt);
       scene.draw(now);
     }
+    if(axes)drawAxes($('axesCanvas'),makeCamera(view));
+    if(labelRequested&&labelButton.getAttribute('aria-pressed')==='true'&&!labelEngine?.mode)resetLabelUI();
     tourFrame=requestAnimationFrame(frame);
   }
   sync();
   $('heading').hidden=false;
-  $('controls').hidden=false;
-  $('modes').hidden=!available.length;
+  $('toolbar').hidden=false;
+  brand.hidden=false;
+  $('modes').hidden=!available.length&&!label.shortcut;
   $('status').hidden=true;
   tourFrame=requestAnimationFrame(frame);
   window.addEventListener('pagehide',event=>{if(!event.persisted)cancelAnimationFrame(tourFrame);});

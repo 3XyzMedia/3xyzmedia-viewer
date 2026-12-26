@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080914">
-  <title>Тропик Козерога · 3XyzMedia</title>
-  <link rel="stylesheet" href="viewer.css?v=5">
+  <meta name="theme-color" content="#050b12">
+  <title>Тропик Козерога · 3XyzMedia RGB Bridge™</title>
+  <link rel="stylesheet" href="../v19/viewer.css?v=15">
+  <link rel="stylesheet" href="viewer.css?v=7">
   <script src="flight-renderers.js?v=5"></script>
-  <script type="module" src="viewer.mjs?v=6"></script>
+  <script type="module" src="viewer.mjs?v=7"></script>
 </head>
 <body>
   <main id="pano" aria-label="Интерактивная Земля"></main>
@@ -20,14 +21,18 @@
     <input id="arc-altitude" type="range" min="5" max="75" step="1" value="30">
   </label>
   <p id="status" role="status">Загрузка Земли…</p>
-  <nav id="controls" aria-label="Камера" hidden>
-    <button id="play" type="button" aria-label="Вращение" aria-pressed="false">▶ PLAY</button>
-    <button id="tour" type="button" aria-label="Пролёт камеры" aria-pressed="false" hidden>TOUR</button>
-    <button id="home" type="button" aria-label="Исходный вид">⌂</button>
-    <button id="fx" type="button" aria-label="Эффекты" aria-pressed="true">FX ON</button>
-    <button id="music" type="button" aria-label="Музыка" aria-pressed="false" hidden>♫ MP3</button>
+  <nav id="toolbar" class="toolbar" aria-label="Просмотр 3XyzMedia" hidden>
+    <button id="axes" class="tool" type="button" aria-label="Оси XYZ" aria-pressed="false">XYZ</button>
+    <button id="play" class="tool play" type="button" aria-label="Вращение" aria-pressed="false">▶ PLAY</button>
+    <button id="home" class="tool" type="button" aria-label="Исходный вид">⌂</button>
+    <button id="fxToggle" class="tool" type="button" aria-label="Эффекты" aria-pressed="true">FX ON</button>
+    <button id="tour" class="tool" type="button" aria-label="Пролёт камеры" aria-pressed="false" hidden>🎬 TOUR</button>
+    <button id="mp3" class="tool" type="button" aria-label="Музыка" aria-pressed="false" hidden>▶/ MP3</button>
   </nav>
+  <button id="brand" class="logo" type="button" aria-expanded="false" hidden>3XyzMedia RGB Bridge™<span class="brandSub">Каждый объект начинается с цвета…</span><span class="brandContact">Contact: ✉ xyzmedia3@yandex.ru</span></button>
+  <canvas id="axesCanvas" width="132" height="132" aria-hidden="true" hidden></canvas>
   <audio id="audio" preload="none" loop></audio>
-  <nav id="modes" aria-label="Виды Земли" hidden></nav>
+  <nav id="modes" class="fx-shortcuts" aria-label="Виды Земли и эффекты" hidden></nav>
+  <p id="effect-status" role="status" hidden></p>
 </body>
 </html>
