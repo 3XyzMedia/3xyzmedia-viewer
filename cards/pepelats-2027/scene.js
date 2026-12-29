@@ -5190,10 +5190,11 @@ function bandView(){return {c:V(-2.28,1.12,-1.15),a:.305,e:.19,d:3.32*max(1,1.28
  if(clock>=33.94640000&&clock<37.62620000){close(vova,0.12,1.66);return}
  if(clock>=37.73620000&&clock<40.97340000){close(sk,-0.22,1.66);return}
  if(clock>=71.19240000&&clock<74.02420000){close(vova,0.12,1.66);return}
- if(clock>=107.55440000&&clock<110.71260000){close(ue,0.19,2.04);return}
+ if(clock>=107.55440000&&clock<108.65){close(ue,0.19,2.04);return}
+ if(clock>=108.65&&clock<110.71260000){close(sk,-.28,1.05);return}
  if(clock>=110.76260000&&clock<112.92960000){close(sk,-0.22,1.66);return}
  if(clock>=150.87160000&&clock<154.18550000){close(ue,0.19,1.66);return}
- if(clock>=reactionStart&&clock<wellStart){let f=S(clock,reactionStart,reactionStart+.52);close(sk,-.28,1.18-.25*f);return}
+ if(clock>=reactionStart&&clock<wellStart){cam(3.42,1.55,5.25,1.38,.67,1.60,g);return}
  if(clock>=wellStart&&clock<wellEnd){
   let age=clock-wellStart;
   if(age<2.8){cam(-.40,3.35,7.8,-1.7,1.0,1.7,k)}
@@ -5511,22 +5512,24 @@ function frame(stamp){
  }draw(mode==='film'?cutMap(clock,1):-1,mode==='film'?clock:localTime)}
  requestAnimationFrame(frame)
 }
-function start(){scrubbing=false;$('seek').max=duration;$('seek').value=0;$('pause').title='Пауза';$('pause').setAttribute('aria-label','Пауза');switchFX();clipStop=0;miniEpoch=-1;$('skip').hidden=false;action='';pointers.clear();unmute();mode='film';paused=false;prev=-1;clock=0;base=ac?ac.currentTime:performance.now()/1000;startTrack();musicPlay();$('intro').hidden=$('free').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';lastMsg='';$('progress').hidden=false}
-function pause(){if(mode!=='film'||scrubbing)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';$('pause').title=paused?'Продолжить':'Пауза';$('pause').setAttribute('aria-label',$('pause').title);if(paused){if(ac)ac.suspend()}else if(ac)unmute();else base=performance.now()/1000-clock}
+let screenLock=null,screenLockPending=false;
+async function syncScreenLock(){const wanted=()=>mode==='film'&&!paused&&!document.hidden;if(!wanted()){const old=screenLock;screenLock=null;if(old)try{await old.release()}catch(e){}return}if(!navigator.wakeLock||screenLock||screenLockPending)return;screenLockPending=true;try{const lock=await navigator.wakeLock.request('screen');if(!wanted()){await lock.release();return}screenLock=lock;lock.addEventListener('release',()=>{if(screenLock===lock)screenLock=null})}catch(e){console.warn('Screen wake lock unavailable',e)}finally{screenLockPending=false}}
+function start(){scrubbing=false;$('seek').max=duration;$('seek').value=0;$('pause').title='Пауза';$('pause').setAttribute('aria-label','Пауза');switchFX();clipStop=0;miniEpoch=-1;$('skip').hidden=false;action='';pointers.clear();unmute();mode='film';paused=false;syncScreenLock();prev=-1;clock=0;base=ac?ac.currentTime:performance.now()/1000;startTrack();musicPlay();$('intro').hidden=$('free').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';lastMsg='';$('progress').hidden=false}
+function pause(){if(mode!=='film'||scrubbing)return;paused=!paused;syncScreenLock();$('pause').textContent=paused?'▶':'Ⅱ';$('pause').title=paused?'Продолжить':'Пауза';$('pause').setAttribute('aria-label',$('pause').title);if(paused){if(ac)ac.suspend()}else if(ac)unmute();else base=performance.now()/1000-clock}
 let scrubbing=false,wasPlaying=false;
 function fmtTime(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function stopMusic(){if(musicChannel){let old=musicChannel;musicChannel=null;old.onended=null;try{old.stop()}catch(e){}}}
 function seekPreview(val){clock=max(0,min(duration-.055,Number(val)));prev=clock;lastLine=null;lastMsg='';draw(cutMap(clock,1),clock)}
-function commitSeek(val,resume){if(mode!=='film')return;stopTrack();stopMusic();switchFX();seekPreview(val);base=(ac?ac.currentTime:performance.now()/1000)-clock;startTrack(clock);musicPlay(clock);prev=clock;paused=!resume;scrubbing=false;
+function commitSeek(val,resume){if(mode!=='film')return;stopTrack();stopMusic();switchFX();seekPreview(val);base=(ac?ac.currentTime:performance.now()/1000)-clock;startTrack(clock);musicPlay(clock);prev=clock;paused=!resume;scrubbing=false;syncScreenLock();
  $('pause').title=paused?'Продолжить':'Пауза';$('pause').setAttribute('aria-label',$('pause').title);$('pause').textContent=paused?'▶':'Ⅱ';if(ac){if(resume)unmute();else ac.suspend()}draw(cutMap(clock,1),clock)}
  const seek=$('seek');
- seek.addEventListener('pointerdown',()=>{if(mode!=='film')return;wasPlaying=!paused;scrubbing=true;paused=true;stopTrack();stopMusic();switchFX();if(ac)ac.suspend()});
+ seek.addEventListener('pointerdown',()=>{if(mode!=='film')return;wasPlaying=!paused;scrubbing=true;paused=true;syncScreenLock();stopTrack();stopMusic();switchFX();if(ac)ac.suspend()});
  seek.addEventListener('input',()=>{if(mode!=='film')return;if(scrubbing)seekPreview(seek.value);else commitSeek(seek.value,!paused)});
  function endScrub(){if(scrubbing)commitSeek(seek.value,wasPlaying)}
  window.addEventListener('pointerup',endScrub);window.addEventListener('pointercancel',endScrub);seek.addEventListener('change',endScrub);
  $('pause').onclick=pause;$('again').onclick=start;$('play').onclick=start;$('sound').onclick=()=>{muted=!muted;$('wave').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19');$('sound').title=muted?'Включить звук':'Выключить звук';if(master)master.gain.value=muted?0:.91};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='film'&&!paused)pause()});
-function explore(p){$('skip').hidden=true;clipStop=0;miniEpoch=-1;stopTrack();freeAudio=-50;freeTime=-50;mode='free';pluk=p;pointers.clear();door=0;action='';hatchOpen=true;goal=null;paused=false;az=p?.19:.08;el=p?.19:.25;center.set(p?0:1.76,1.84,p?0:-1.84);dist=(p?11.2:15.4)*max(1,1.28/aspect);$('phase').textContent='';$('progress').hidden=$('intro').hidden=$('pause').hidden=true;$('free').hidden=false;$('home').textContent=p?'На Луну':'На Плюк';hint(p?'Нажми на табличку «Плюк», ящик или героев. ЛКМ — вращение, ПКМ / Shift — перемещение. Два пальца — панорама и масштаб.':'Нажми на музыкантов, ёлку или часы. ЛКМ — вращение, ПКМ / Shift — перемещение. Два пальца — панорама и масштаб.')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='film'&&!paused)pause();syncScreenLock()});
+function explore(p){$('skip').hidden=true;clipStop=0;miniEpoch=-1;stopTrack();freeAudio=-50;freeTime=-50;mode='free';syncScreenLock();pluk=p;pointers.clear();door=0;action='';hatchOpen=true;goal=null;paused=false;az=p?.19:.08;el=p?.19:.25;center.set(p?0:1.76,1.84,p?0:-1.84);dist=(p?11.2:15.4)*max(1,1.28/aspect);$('phase').textContent='';$('progress').hidden=$('intro').hidden=$('pause').hidden=true;$('free').hidden=false;$('home').textContent=p?'На Луну':'На Плюк';hint(p?'Нажми на табличку «Плюк», ящик или героев. ЛКМ — вращение, ПКМ / Shift — перемещение. Два пальца — панорама и масштаб.':'Нажми на музыкантов, ёлку или часы. ЛКМ — вращение, ПКМ / Shift — перемещение. Два пальца — панорама и масштаб.')}
 function hint(msg){$('hint').textContent=msg}
 $('home').onclick=()=>{explore(!pluk);chirp()};
 function excerpt(t,l){freeTime=localTime;freeAudio=cutMap(t,0);let len=cutMap(t+l,0)-freeAudio;clipStop=ac?ac.currentTime+len:0;startTrack(freeAudio,len)}
