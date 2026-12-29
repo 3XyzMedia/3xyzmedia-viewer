@@ -4,7 +4,7 @@ const snowCtx=snowCanvas.getContext('2d',{alpha:true}),fwCtx=fwCanvas.getContext
 const mobile=matchMedia('(max-width: 700px)').matches;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const effectiveQuality=()=>['low','high'].includes(state.qm)?state.qm:mobile||matchMedia('(pointer:coarse)').matches?'low':'high';
-const enabled=state.fm!==0&&state.fm!==false&&!reduced;
+const enabled=state.fm!==0&&state.fm!==false;
 const weatherMode=enabled?(state.wx||'snow'):'off';
 const weatherIntensity=Math.max(10,Math.min(100,Number(state.wi)||50));
 const weatherSpeed=Math.max(.5,Math.min(3,Number(state.ws)||1));
