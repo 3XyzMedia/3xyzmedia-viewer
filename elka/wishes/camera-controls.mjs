@@ -1,6 +1,6 @@
-export function installCameraControls(host,view,{draw,pan,onOrbit,limited,near,far}){
+export function installCameraControls(host,view,{draw,pan,limited,near,far}){
  const pointers=new Map();
- let anchor;
+ let anchor,orbitStarted=false;
  const pitchLimit=179*Math.PI/180;
  const pair=(a,b)=>({
   x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,
@@ -14,7 +14,8 @@ export function installCameraControls(host,view,{draw,pan,onOrbit,limited,near,f
  };
  function resetAnchor(){
   const [a,b]=pointers.values();
-  anchor=b?{...pair(a,b),radius:view.distance}:a?{...a,yaw:view.yaw,pitch:view.pitch}:undefined;
+  orbitStarted=false;
+  anchor=b?{...pair(a,b),radius:view.distance}:a?{...a}:undefined;
  }
  host.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -36,10 +37,13 @@ export function installCameraControls(host,view,{draw,pan,onOrbit,limited,near,f
    return;
   }
   const dx=a.x-anchor.x,dy=a.y-anchor.y;
-  if(Math.hypot(dx,dy)<6)return;
-  onOrbit();
-  view.yaw=anchor.yaw-dx*.008;
-  view.pitch=Math.max(-pitchLimit,Math.min(pitchLimit,anchor.pitch+dy*.007));
+  if(!orbitStarted&&Math.hypot(dx,dy)<6)return;
+  orbitStarted=true;
+  // Add manual motion to the current camera instead of cancelling PLAY
+  // or overwriting the autorotation accumulated since pointerdown.
+  view.yaw-=dx*.008;
+  view.pitch=Math.max(-pitchLimit,Math.min(pitchLimit,view.pitch+dy*.007));
+  anchor={...a};
   draw();
  });
  const end=e=>{if(pointers.delete(e.pointerId))resetAnchor();};

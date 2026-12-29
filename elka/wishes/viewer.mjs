@@ -3,7 +3,7 @@ import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
 import {createElkaToast} from './wishes-toast.mjs?rev=80';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=77';
 import {createStudioSpiral} from './spiral.mjs?rev=77';
-import {installCameraControls} from './camera-controls.mjs?rev=78';
+import {installCameraControls} from './camera-controls.mjs?rev=82';
 import {createLabel20K} from './label-20k.mjs?rev=81';
 
 const host=document.querySelector('#pano');
@@ -166,7 +166,6 @@ installCameraControls(host,view,{
  near:saved.dl?Math.max(28,85*number(saved.dn,.25)):28,
  far:saved.dl?Math.max(view.distance,85*number(saved.df,4)):1100,
  draw:()=>scene?.draw(),
- onOrbit:()=>{if(rotating)setRotation(false);},
  pan(dx,dy){
   const {right,up}=cameraState();
   const scale=view.distance*.84/Math.max(1,host.clientHeight);
