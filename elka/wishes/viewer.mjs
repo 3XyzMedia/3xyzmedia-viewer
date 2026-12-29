@@ -1,4 +1,5 @@
-import {openElka} from './scene-vk.mjs';
+import {openElka} from './scene-vk.mjs?rev=75';
+import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=75';
 import {createElkaToast} from './wishes-toast.mjs?rev=74a';
 import {createSalute} from './salute.mjs';
 
@@ -150,6 +151,13 @@ try{
   },
  });
  if(saved.clock)scene.apply({...saved.clock,21:false});
+ if(hasModelFire(saved)){
+  try{
+   const fire=createSurfaceFire(scene.fireSource());
+   fire.start();
+   scene.setSurfaceFrame(now=>fire.frame(now,saved));
+  }catch(error){console.warn('Elka surface fire',error);}
+ }
  host.dataset.ready='true';
  party.dataset.elkaTrigger='';
  party.disabled=false;
