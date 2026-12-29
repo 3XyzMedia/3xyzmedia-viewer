@@ -30,4 +30,4 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;fon
 #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 
-@media (max-width:700px), (pointer:coarse){#brand{left:4px;top:43px;padding:3px 6px;font-size:10px;max-width:calc(100vw - 12px)}}
+@media (max-width:700px), (pointer:coarse){#brand{left:4px;top:43px;max-width:calc(100vw - 12px)}}
