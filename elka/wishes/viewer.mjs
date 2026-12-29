@@ -1,7 +1,8 @@
 import {openElka} from './scene-vk.mjs?rev=75';
-import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=75';
+import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
 import {createElkaToast} from './wishes-toast.mjs?rev=74a';
-import {createSalute} from './salute.mjs';
+import {createSalute} from './salute.mjs?rev=76';
+import {installCameraControls} from './camera-controls.mjs?rev=76';
 
 const host=document.querySelector('#viewer');
 const status=document.querySelector('#status');
@@ -10,6 +11,8 @@ const music=document.querySelector('#holidayMusic');
 const musicStatus=document.querySelector('#musicStatus');
 const toast=createElkaToast();
 const salute=createSalute(document.querySelector('#saluteCanvas'));
+const ambient=createSalute(document.querySelector('#ambientFireworks'));
+const spiralButton=document.querySelector('#spiralToggle');
 const query=new URLSearchParams(location.search);
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const angle=degrees=>degrees*Math.PI/180;
@@ -33,15 +36,22 @@ const target=['x','y','z'].map((_,i)=>number(saved.p?.[i],0)+number(saved.m?.[i]
 const volume=clamp(number(saved.mv,30)/100,0,1);
 music.volume=volume;
 music.loop=true;
-try{
- const input=query.get('mp3')||saved.mp;
- if(input){
-  const media=new URL(input);
-  if(media.protocol==='https:')music.src=media.href;
- }else if(['127.0.0.1','localhost'].includes(location.hostname)){
-  music.src=new URL('../wishes-music.mp3',location.href);
- }
-}catch{}
+function readAudio(input){
+ if(!input)return;
+ try{
+  const url=new URL(input);
+  if(url.protocol!=='https:'||url.username||url.password)return;
+  if(url.hostname==='github.com'){
+   const parts=url.pathname.split('/').filter(Boolean);
+   if(parts.length<5||!['blob','raw'].includes(parts[2]))return;
+   return new URL('/'+[...parts.slice(0,2),...parts.slice(3)].join('/'),'https://raw.githubusercontent.com').href;
+  }
+  return url.href;
+ }catch{}
+}
+const linkedTrack=readAudio(query.get('mp3')||saved.mp);
+if(linkedTrack)music.src=linkedTrack;
+else if(['127.0.0.1','localhost'].includes(location.hostname))music.src=new URL('../wishes-music.mp3',location.href);
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function startSnow(){
@@ -80,7 +90,7 @@ function startSnow(){
   removeEventListener('resize',resize);
  },{once:true});
 }
-let scene,drag,wishTimer,startRequest=0;
+let scene,wishTimer,startRequest=0,ambientTimer=0,spiral;
 function cameraState(){
  const {yaw,pitch,roll}=view;
  const aspect=host.clientWidth/Math.max(1,host.clientHeight);
@@ -93,6 +103,8 @@ function cameraState(){
   f:{x:-dx,y:-dy,z:-dz},
   up:{x:-Math.sin(yaw)*dy*cosRoll+Math.cos(yaw)*sinRoll,
    y:Math.cos(pitch)*cosRoll,z:-Math.cos(yaw)*dy*cosRoll-Math.sin(yaw)*sinRoll},
+  right:{x:Math.cos(yaw)*cosRoll-Math.sin(yaw)*dy*sinRoll,y:Math.cos(pitch)*sinRoll,
+   z:-Math.sin(yaw)*cosRoll-Math.cos(yaw)*dy*sinRoll},
   axis: typeof saved.u==='string'?saved.u:'Y',
  };
 }
@@ -104,27 +116,17 @@ function stopParty(){
  salute.stop();
  musicStatus.hidden=true;
 }
-host.addEventListener('pointerdown',event=>{
- if(!event.isPrimary||event.button!==0)return;
- drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:view.yaw,pitch:view.pitch};
- host.setPointerCapture(event.pointerId);
+installCameraControls(host,view,{
+ limited:Boolean(saved.l),
+ near:saved.dl?Math.max(28,85*number(saved.dn,.25)):28,
+ far:saved.dl?Math.max(view.distance,85*number(saved.df,4)):1100,
+ draw:()=>scene?.draw(),
+ pan(dx,dy){
+  const {right,up}=cameraState();
+  const scale=view.distance*.84/Math.max(1,host.clientHeight);
+  for(const [index,axis] of ['x','y','z'].entries())target[index]+=scale*(dy*up[axis]-dx*right[axis]);
+ }
 });
-host.addEventListener('pointermove',event=>{
- if(drag?.id!==event.pointerId)return;
- const x=event.clientX-drag.x,y=event.clientY-drag.y;
- if(Math.hypot(x,y)<6)return;
- view.yaw=drag.yaw-x*.008;
- view.pitch=clamp(drag.pitch+y*.007,-1.15,1.15);
- scene?.draw();
-});
-function endDrag(event){if(drag?.id===event.pointerId)drag=undefined;}
-host.addEventListener('pointerup',endDrag);
-host.addEventListener('pointercancel',endDrag);
-host.addEventListener('wheel',event=>{
- event.preventDefault();
- view.distance=clamp(view.distance*Math.exp(event.deltaY*.001),100,900);
- scene?.draw();
-},{passive:false});
 
 party.addEventListener('click',()=>{
  if(!scene.toggle()){
@@ -135,10 +137,54 @@ party.addEventListener('click',()=>{
  toast.start();
  if(saved.clock?.elkaSalute!==false)salute.start();
  if(music.hasAttribute('src')){
+  musicStatus.textContent='Трек по ссылке не загрузился';
   music.play().catch(()=>{if(startRequest===request)musicStatus.hidden=false;});
+ }else if(saved.clock&&saved.musicGesture){
+  musicStatus.textContent='В этой SHARE-ссылке нет адреса музыки';
+  musicStatus.hidden=false;
  }
 });
-addEventListener('pagehide',stopParty);
+addEventListener('pagehide',()=>{
+ stopParty();
+ clearInterval(ambientTimer);
+ ambient.stop();
+});
+function prepareAuthorEffects(){
+ if(saved.fm===0||saved.fm===false)return;
+ const source=scene.fireSource();
+ let fire;
+ if(hasModelFire(saved)){
+  try{
+   fire=createSurfaceFire(source);
+   fire.start();
+  }catch(error){console.warn('Elka surface fire',error);}
+ }
+ scene.setSurfaceFrame(now=>{fire?.frame(now,saved);spiral?.frame(now);});
+ if(saved.ef&&saved.fxButtons?.includes(5)){
+  spiralButton.hidden=false;
+  source.canvas.addEventListener('elka-spiral-complete',()=>{spiralButton.disabled=false;});
+  spiralButton.addEventListener('click',async()=>{
+   spiralButton.disabled=true;
+   try{
+    if(!spiral){
+     const {createSpiral}=await import('./spiral.mjs?rev=76');
+     spiral=createSpiral(source,saved.fxSettings?.[5]);
+    }
+    spiral.start();
+   }catch(error){
+    spiralButton.disabled=false;
+    console.error(error);
+   }
+  });
+ }
+ if(saved.fw&&!reducedMotion.matches){
+  const burst=()=>{
+   if(!document.hidden)ambient.start({ambient:true,intensity:clamp(number(saved.fi,55),0,100)});
+  };
+  ambientTimer=setInterval(burst,Math.max(1800,6800-50*number(saved.fr,48)));
+  burst();
+ }
+}
 
 try{
  scene=await openElka(host,cameraState,()=>true,{
@@ -151,13 +197,7 @@ try{
   },
  });
  if(saved.clock)scene.apply({...saved.clock,21:false});
- if(hasModelFire(saved)){
-  try{
-   const fire=createSurfaceFire(scene.fireSource());
-   fire.start();
-   scene.setSurfaceFrame(now=>fire.frame(now,saved));
-  }catch(error){console.warn('Elka surface fire',error);}
- }
+ prepareAuthorEffects();
  host.dataset.ready='true';
  party.dataset.elkaTrigger='';
  party.disabled=false;

@@ -52,20 +52,20 @@ export function createSalute(canvas) {
     context.globalAlpha = 1;
     frame = requestAnimationFrame(drawSalute);
   }
-  function startSalute() {
+  function startSalute({ambient=false,intensity=100}={}) {
     if (!context) return;
     stopSalute();
     canvas.hidden = false;
     resize();
     const make = (x, y, delay, color) => ({
       x, y, delay, color,
-      sparks: Array.from({length: 56}, (_, i) => {
+      sparks: Array.from({length: ambient ? Math.round(20+intensity*.36) : 56}, (_, i) => {
         const angle = i * 2.39996;
         return {dx: Math.cos(angle), dy: Math.sin(angle), speed: 0.065 + Math.random() * 0.095,
           life: 0.8 + Math.random() * 0.84, size: 0.8 + Math.random() * 1.1};
       }),
     });
-    fireworks = [
+    fireworks = ambient ? [make(Math.random()<.5?.24:.76,.27+Math.random()*.15,0,"#ffcf88")] : [
       make(0.26, 0.31, 0, "#ffcb79"),
       make(0.75, 0.28, 0.54, "#a9e3ff"),
       make(0.51, 0.19, 1.11, "#ffdb86"),

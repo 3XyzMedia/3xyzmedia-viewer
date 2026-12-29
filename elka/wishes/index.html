@@ -4,20 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ёлка желаний · 3XyzMedia</title>
-<link rel="stylesheet" href="./viewer.css">
+<link rel="stylesheet" href="./viewer.css?rev=76">
 <link rel="stylesheet" href="./wishes-toast.css?rev=74">
-<script type="module" src="./viewer.mjs?rev=75"></script>
+<script type="module" src="./viewer.mjs?rev=76"></script>
 </head>
 <body>
 <main id="viewer" aria-label="Интерактивная 3D-ёлка"></main>
 <canvas id="snowCanvas" aria-hidden="true" hidden></canvas>
+<canvas id="ambientFireworks" aria-hidden="true" hidden></canvas>
 <canvas id="saluteCanvas" aria-hidden="true" hidden></canvas>
 <header><small>3XyzMedia</small><h1>Ёлка желаний</h1></header>
 <div id="elkaCountdown" hidden><span id="elkaCaption">До Нового года</span><time id="elkaDigits" role="timer" aria-live="off"></time></div>
+<div id="zoomButtons" role="group" aria-label="Расстояние до ёлки">
+  <button id="zoomIn" type="button" aria-label="Приблизить">+</button>
+  <button id="zoomOut" type="button" aria-label="Отдалить">−</button>
+</div>
 <footer>
   <p id="status" role="status">Загрузка модели…</p>
   <p id="musicStatus" role="status" hidden>Трек по ссылке не загрузился</p>
-  <button id="partyToggle" type="button" aria-pressed="false" disabled>ЁЛКА</button>
+  <div id="viewerActions">
+    <button id="spiralToggle" type="button" hidden>СПИРАЛЬ</button>
+    <button id="partyToggle" type="button" aria-pressed="false" disabled>ЁЛКА</button>
+  </div>
 </footer>
 <audio id="holidayMusic" preload="none"></audio>
 </body>
