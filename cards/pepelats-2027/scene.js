@@ -4933,7 +4933,7 @@ let kiosk=group(pole,0,0,0),kioskPaint=mat(0x785d44,.32,.72),kioskMetal=mat(0x4b
 function land(p,isSand){
  let g=surface(200,150,(u,v)=>{let a=u*TAU,r=.02+v*v*106,x=r*sin(a),z=r*cos(a),s=S(r,10,33),d=sin(x*.6)*sin(z*.42)+.45*sin(z*.9+x*.24)+.19*sin(2*x+z*2);
  let y=(rnd()-.5)*(.05+s*.66)+d*(.04+s*.62)+s*((isSand?4:2.6)+1.23*sin(a*7)+.75*sin(a*21)+1.2*sin(r*.28+a*4)+.48*cos(35*a))-.15;
- return [x,y,z]});let colors=[];for(let i=0;i<g.attributes.position.count;i++){let v=.6+rnd()*.4;colors.push(v,v,v)}g.setAttribute('color',new T.Attr(new Float32Array(colors),3));let o=obj(p,g,isSand?sandMat:groundMat);o.material.side=2;
+ return [x,y,z]});let colors=[];for(let i=0;i<g.attributes.position.count;i++){let v=.6+rnd()*.4;colors.push(v,v,v)}g.setAttribute('color',new T.Attr(new Float32Array(colors),3));let o=obj(p,g,isSand?sandMat:groundMat);o.material.side=2;p.userData.terrain=g.attributes.position;
  let rockG=sphere(8),rockMat=isSand?mat(0xb95324):mat(0x696d80);let verts=[],idx=[];
  for(let i=0;i<580;i++){let a=TAU*rnd(),r=5+51*rnd(),x=r*sin(a),z=r*cos(a),size=(.035+pow(rnd(),6)*r*.067),st=verts.length/3,ys=(isSand&&r>18?pow(rnd(),4)*9+1:.67);if(z<-2&&abs(x-5.8)<3&&z>-10)continue;
  for(let j=0;j<rockG.attributes.position.count;j++){let v=V().fromBufferAttribute(rockG.attributes.position,j).multiplyScalar((rnd()*.45+.75)*size);verts.push(x+v.x,v.y*ys-.12,z+v.z)}for(let k of rockG.index.array)idx.push(k+st)}
@@ -5170,10 +5170,11 @@ function pose(a,t,now,line,dip,walk,lean,poseId){
  }
  let shade=dropShadows[id];shade.visible=root.visible&&root.position.y<.14;shade.position.set(root.position.x,root.position.y+.014,root.position.z)
 }
-function cam(x,y,z,tx,ty,tz,wide=1){let f=V(tx,ty,tz);camera.position.copy(f).lerp(V(x,y,z),wide);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);camera.lookAt(f)}
+function terrainHeight(x,z){const a=(desert.visible?desert:moon).userData.terrain;if(!a)return 0;const r=Math.hypot(x,z),j=Math.min(149,Math.floor(Math.sqrt(Math.max(0,r-.02)/106)*150)),i=Math.floor(((Math.atan2(x,z)+TAU)%TAU)/TAU*200);return Math.max(a.getY(j*201+i),a.getY(j*201+i+1),a.getY((j+1)*201+i),a.getY((j+1)*201+i+1))}function mobileTerrainGuard(){if(!(portrait||matchMedia('(pointer:coarse)').matches))return;camera.position.y=max(camera.position.y,terrainHeight(camera.position.x,camera.position.z)+1.15)}
+function cam(x,y,z,tx,ty,tz,wide=1){let f=V(tx,ty,tz);camera.position.copy(f).lerp(V(x,y,z),wide);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);mobileTerrainGuard();camera.lookAt(f)}
 let az=0,el=.18,dist=12,center=V(0,1.78,0),goal=null;
 function orbit(){if(goal){let m=1-Math.exp(-7*delta);center.lerp(goal.c,m);az=mix(az,goal.a,m);el=mix(el,goal.e,m);dist=mix(dist,goal.d,m)}
- if(portrait||matchMedia('(pointer:coarse)').matches){center.y=max(.35,center.y);el=max(.025,min(1.46,el))}let q=V(sin(az)*cos(el),sin(el),cos(az)*cos(el)).multiplyScalar(dist).add(center);camera.position.copy(q);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);camera.lookAt(center)}
+ if(portrait||matchMedia('(pointer:coarse)').matches){center.y=max(.35,center.y);el=max(.025,min(1.46,el))}let q=V(sin(az)*cos(el),sin(el),cos(az)*cos(el)).multiplyScalar(dist).add(center);camera.position.copy(q);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);mobileTerrainGuard();camera.lookAt(center)}
 function bandView(){return {c:V(-2.28,1.12,-1.15),a:.305,e:.19,d:3.32*max(1,1.28/aspect)}} function showCam(t,onP){
  const k=max(1,1.42/aspect),g=max(1,.95/aspect);
  if(mode==='free'){orbit();return}
@@ -5183,6 +5184,7 @@ function bandView(){return {c:V(-2.28,1.12,-1.15),a:.305,e:.19,d:3.32*max(1,1.28
  function close(person,yaw,z=1.36,shift=0){
  let target=person.head.getWorldPosition(V());target.y-=t>115.86?.057:.151;target.x+=shift;
  cam(target.x+sin(yaw)*z+.044*cos(t*1.25),target.y+.107,target.z+cos(yaw)*z,...target.toArray(),max(1,.743/aspect))}
+ if(clock>=49.28444&&clock<53.11044){close(bi,-.25,2.29);return}
  if(clock>=25.19500000&&clock<29.29540000){close(bi,-0.25,2.29);return}
  if(clock>=29.31540000&&clock<33.81640000){close(bi,-0.25,2.29);return}
  if(clock>=33.94640000&&clock<37.62620000){close(vova,0.12,1.66);return}
