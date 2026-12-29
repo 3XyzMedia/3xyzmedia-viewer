@@ -1,5 +1,5 @@
 import {openElka} from './scene-vk.mjs';
-import {createElkaToast} from './wishes-toast.mjs?rev=74';
+import {createElkaToast} from './wishes-toast.mjs?rev=74a';
 import {createSalute} from './salute.mjs';
 
 const host=document.querySelector('#viewer');

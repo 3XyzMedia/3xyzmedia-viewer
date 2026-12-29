@@ -11,9 +11,8 @@ const contact = 1.86;
 
 function createGlassClink() {
  let audio;
- let fired=false;
+ const pending=new Set();
  function arm(){
-  fired=false;
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio)return;
   try{
@@ -21,10 +20,15 @@ function createGlassClink() {
    if(audio.state==='suspended')audio.resume().catch(()=>{});
   }catch{}
  }
- function strike(){
-  if(fired||audio?.state!=='running')return;
-  fired=true;
-  const start=audio.currentTime+.006;
+ function cancel(){
+  for(const ring of pending){
+   try{ring.stop();}catch{}
+  }
+  pending.clear();
+ }
+ function schedule(delay){
+  if(!audio||audio.state==='closed')return;
+  const start=audio.currentTime+delay;
   const peaks=[[1591,.054,.21],[2577,.068,.14],[3481,.028,.095],[4873,.020,.071]];
   for(const [offset,multiplier,intensity] of [[0,1,1],[.019,1.067,.36]]){
    for(const [frequency,gain,length] of peaks){
@@ -37,14 +41,14 @@ function createGlassClink() {
     envelope.gain.exponentialRampToValueAtTime(.0001,t+length);
     ring.connect(envelope);
     envelope.connect(audio.destination);
-    ring.onended=()=>{ring.disconnect();envelope.disconnect();};
+    pending.add(ring);
+    ring.onended=()=>{pending.delete(ring);ring.disconnect();envelope.disconnect();};
     ring.start(t);ring.stop(t+length+.006);
    }
   }
  }
- return {arm,strike};
+ return {arm,cancel,schedule};
 }
-
 
 function lathe(profile, segments = 48) {
  const positions = [], indices = [];
@@ -186,6 +190,7 @@ export function createElkaToast() {
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0, started=0, rig;
  function stop(){
+  clink.cancel();
   cancelAnimationFrame(frame);
   frame=0;
   panel.hidden=true;
@@ -210,7 +215,6 @@ export function createElkaToast() {
   const reduced=reducedMotion.matches;
   const enter=ease((t-.30)/.88);
   const fade=1-ease((t-4.95)/1.36);
-  if(t>=contact&&t<contact+.5)clink.strike();
   const toastHit=Math.exp(-((t-contact)**2)/.024);
   panel.style.opacity=String(fade);
   text.style.opacity=String(enter*.89);
@@ -244,6 +248,7 @@ export function createElkaToast() {
    rig.camera.updateProjectionMatrix();
   }
   started=performance.now();
+  clink.schedule(contact);
   frame=requestAnimationFrame(draw);
  }
  addEventListener('pagehide',stop);
