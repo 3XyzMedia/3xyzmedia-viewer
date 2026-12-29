@@ -5170,10 +5170,10 @@ function pose(a,t,now,line,dip,walk,lean,poseId){
  }
  let shade=dropShadows[id];shade.visible=root.visible&&root.position.y<.14;shade.position.set(root.position.x,root.position.y+.014,root.position.z)
 }
-function cam(x,y,z,tx,ty,tz,wide=1){let f=V(tx,ty,tz);camera.position.copy(f).lerp(V(x,y,z),wide);camera.lookAt(f)}
+function cam(x,y,z,tx,ty,tz,wide=1){let f=V(tx,ty,tz);camera.position.copy(f).lerp(V(x,y,z),wide);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);camera.lookAt(f)}
 let az=0,el=.18,dist=12,center=V(0,1.78,0),goal=null;
 function orbit(){if(goal){let m=1-Math.exp(-7*delta);center.lerp(goal.c,m);az=mix(az,goal.a,m);el=mix(el,goal.e,m);dist=mix(dist,goal.d,m)}
- let q=V(sin(az)*cos(el),sin(el),cos(az)*cos(el)).multiplyScalar(dist).add(center);camera.position.copy(q);camera.lookAt(center)}
+ if(portrait||matchMedia('(pointer:coarse)').matches){center.y=max(.35,center.y);el=max(.025,min(1.46,el))}let q=V(sin(az)*cos(el),sin(el),cos(az)*cos(el)).multiplyScalar(dist).add(center);camera.position.copy(q);if(portrait||matchMedia('(pointer:coarse)').matches)camera.position.y=max(.65,camera.position.y);camera.lookAt(center)}
 function bandView(){return {c:V(-2.28,1.12,-1.15),a:.305,e:.19,d:3.32*max(1,1.28/aspect)}} function showCam(t,onP){
  const k=max(1,1.42/aspect),g=max(1,.95/aspect);
  if(mode==='free'){orbit();return}
@@ -5533,7 +5533,7 @@ $('ku').onclick=()=>{action='ku';since=localTime;excerpt(66,3.4);hint('Два «
 
 let pointers=new Map(),moved=0,pinch=0;
 function midpoint(){let [a,b]=[...pointers.values()];return b?[(a.x+b.x)/2,(a.y+b.y)/2]:null}
-function panView(dx,dy){let scale=2*dist*Math.tan(camera.fov*PI/360)/max(1,innerHeight);let right=V(1,0,0).applyQuaternion(camera.quaternion),up=V(0,1,0).applyQuaternion(camera.quaternion);center.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale)}
+function panView(dx,dy){let scale=2*dist*Math.tan(camera.fov*PI/360)/max(1,innerHeight);let right=V(1,0,0).applyQuaternion(camera.quaternion),up=V(0,1,0).applyQuaternion(camera.quaternion);center.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale);if(portrait||matchMedia('(pointer:coarse)').matches)center.y=max(.35,center.y)}
 canvas.oncontextmenu=e=>{if(mode==='free')e.preventDefault()};
 function span(){let [a,b]=[...pointers.values()];return b?Math.hypot(a.x-b.x,a.y-b.y):0}
 canvas.onpointerdown=e=>{if(mode!=='free')return;goal=null;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===1||e.button===2||e.shiftKey});pinch=span();moved=pinch||e.button===1||e.button===2||e.shiftKey?20:0};
