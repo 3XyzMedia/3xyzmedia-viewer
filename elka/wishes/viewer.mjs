@@ -1,6 +1,6 @@
 import {openElka} from './scene-vk.mjs?rev=77';
 import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
-import {createElkaToast} from './wishes-toast.mjs?rev=74a';
+import {createElkaToast} from './wishes-toast.mjs?rev=79';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=77';
 import {createStudioSpiral} from './spiral.mjs?rev=77';
 import {installCameraControls} from './camera-controls.mjs?rev=78';

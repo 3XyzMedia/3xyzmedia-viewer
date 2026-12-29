@@ -29,15 +29,16 @@ function createGlassClink() {
  function schedule(delay){
   if(!audio||audio.state==='closed')return;
   const start=audio.currentTime+delay;
-  const peaks=[[1591,.054,.21],[2577,.068,.14],[3481,.028,.095],[4873,.020,.071]];
-  for(const [offset,multiplier,intensity] of [[0,1,1],[.019,1.067,.36]]){
+  const peaks=[[1683,.10,.53],[2729,.17,.72],[3927,.095,.43],[5291,.078,.26],[6817,.035,.15]];
+  for(const [offset,multiplier,intensity] of [[0,1,1],[.014,1.043,.42]]){
    for(const [frequency,gain,length] of peaks){
     const t=start+offset;
     const ring=audio.createOscillator(), envelope=audio.createGain();
     ring.type='sine';
     ring.frequency.setValueAtTime(frequency*multiplier,t);
     envelope.gain.setValueAtTime(.0001,t);
-    envelope.gain.exponentialRampToValueAtTime(gain*intensity,t+.0025);
+    envelope.gain.exponentialRampToValueAtTime(gain*intensity,t+.0015);
+    envelope.gain.exponentialRampToValueAtTime(gain*intensity*.36,t+length*.22);
     envelope.gain.exponentialRampToValueAtTime(.0001,t+length);
     ring.connect(envelope);
     envelope.connect(audio.destination);
