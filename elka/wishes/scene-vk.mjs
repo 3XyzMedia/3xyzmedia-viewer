@@ -4275,6 +4275,10 @@ void main() {
   starGlow.colors.setXYZ(0, 1, 0.68, 0.27);
   starGlow.colors.needsUpdate = true;
 
+  const sparkNodes = Array.from({length:96},(_,i)=>{const h=(i+.5)/96;const a=i*2.399963;const y=starPosition.y-(1-h)*2.25;const r=(1-h)*.85+.045;return {node:{position:new D(Math.cos(a)*r,y,Math.sin(a)*r)}}});
+  const sparks=t0(tree,sparkNodes);
+  for(let i=0;i<96;i++)sparks.colors.setXYZ(i,.82,.92,1);
+  sparks.colors.needsUpdate=true;
   let pulseStarted = -Infinity;
   let ballHeight = 0;
   let pointerStart;
@@ -4291,7 +4295,7 @@ void main() {
     if (pointerStart?.id !== event.pointerId) return;
     const start = pointerStart;
     cancel();
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -4307,7 +4311,7 @@ void main() {
       ball.getWorldPosition(point);
       toBall.copy(point).sub(cameraPosition);
       const depth = rayDirection.dot(toBall);
-      const radius = Math.max(ball.scale.x * tree.parent.scale.x, depth * pixelAngle * 8);
+      const radius = Math.max(ball.scale.x * tree.parent.scale.x, depth * pixelAngle * 18);
       const offsetSquared = toBall.lengthSq() - depth * depth;
       if (depth <= 0 || offsetSquared > radius * radius) continue;
       const front = depth - Math.sqrt(radius * radius - Math.max(offsetSquared, 0));
@@ -4336,17 +4340,20 @@ void main() {
       const waveHeight = ballHeight + (starPosition.y - ballHeight) * phase;
       const distance = Math.abs(height - waveHeight);
       const strength = Math.max(0, 1 - distance / 0.34);
-      return strength * (reducedMotion.matches ? 0.6 : 1.9);
+      return strength * 5.5;
     },
     draw(time) {
       const elapsed = (time - pulseStarted) / 1000;
-      const glow = elapsed < 1.12 ? 0 :
-        Math.max(0, 1 - Math.abs(elapsed - 1.32) / 0.48);
+      const glow = elapsed < 0 || elapsed > 1.9 ? 0 : Math.max(0,1-Math.abs(elapsed-.85)/.95);
+      const fade=elapsed>=0&&elapsed<1.9?Math.sin(Math.PI*elapsed/1.9):0;
+      sparks.material.uniforms.pixelScale.value=canvas.height*1.6;
+      for(let i=0;i<96;i++)sparks.gains.setX(i,fade*3.5*Math.pow(.5+.5*Math.sin(elapsed*18+i*2.39),4));
+      sparks.gains.needsUpdate=true;
       star.lookAt(camera.getWorldPosition(cameraPosition));
-      star.scale.setScalar(0.13 * (1 + glow * (reducedMotion.matches ? 0.12 : 0.45)));
+      star.scale.setScalar(0.13 * (1 + glow * .85));
       starMaterial.color.setRGB(1 + glow, 0.67 + glow * 0.75, 0.23 + glow * 0.6);
       starGlow.material.uniforms.pixelScale.value = canvas.height * 3.9;
-      starGlow.gains.setX(0, 0.65 + glow * 3.6);
+      starGlow.gains.setX(0, 0.65 + glow * 9);
       starGlow.gains.needsUpdate = true;
     },
     dispose() {
