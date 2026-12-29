@@ -33,6 +33,11 @@ const view={
  distance:number(saved.d,205)*(matchMedia('(max-width: 700px), (pointer: coarse)').matches?2/3:1),
 };
 const target=['x','y','z'].map((_,i)=>number(saved.p?.[i],0)+number(saved.m?.[i],0));
+if(matchMedia('(max-width: 700px), (pointer: coarse)').matches){
+ const {up}=cameraState();
+ const shift=view.distance*.84*38/Math.max(1,host.clientHeight||innerHeight);
+ for(const [i,axis] of ['x','y','z'].entries())target[i]+=shift*up[axis];
+}
 const homeView={...view},homeTarget=[...target];
 const volume=clamp(number(saved.mv,30)/100,0,1);
 music.volume=volume;
