@@ -9,6 +9,43 @@ const mix = (a,b,t) => a+(b-a)*t;
 const tau = Math.PI*2;
 const contact = 1.86;
 
+function createGlassClink() {
+ let audio;
+ let fired=false;
+ function arm(){
+  fired=false;
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  try{
+   audio ||=new Audio();
+   if(audio.state==='suspended')audio.resume().catch(()=>{});
+  }catch{}
+ }
+ function strike(){
+  if(fired||audio?.state!=='running')return;
+  fired=true;
+  const start=audio.currentTime+.006;
+  const peaks=[[1591,.054,.21],[2577,.068,.14],[3481,.028,.095],[4873,.020,.071]];
+  for(const [offset,multiplier,intensity] of [[0,1,1],[.019,1.067,.36]]){
+   for(const [frequency,gain,length] of peaks){
+    const t=start+offset;
+    const ring=audio.createOscillator(), envelope=audio.createGain();
+    ring.type='sine';
+    ring.frequency.setValueAtTime(frequency*multiplier,t);
+    envelope.gain.setValueAtTime(.0001,t);
+    envelope.gain.exponentialRampToValueAtTime(gain*intensity,t+.0025);
+    envelope.gain.exponentialRampToValueAtTime(.0001,t+length);
+    ring.connect(envelope);
+    envelope.connect(audio.destination);
+    ring.onended=()=>{ring.disconnect();envelope.disconnect();};
+    ring.start(t);ring.stop(t+length+.006);
+   }
+  }
+ }
+ return {arm,strike};
+}
+
+
 function lathe(profile, segments = 48) {
  const positions = [], indices = [];
  for(const [radius,y] of profile){
@@ -59,10 +96,10 @@ function reflectionMap() {
 }
 
 function prepareGlasses(scene) {
- const shell=new Physical({color:0xe6f4ff,transparent:true,opacity:.23,
-  roughness:.07,metalness:.19,clearcoat:1,depthWrite:false,side:2,envMapIntensity:1.55});
- const glassEdge=new Physical({color:0xc9eaff,roughness:.13,metalness:.28,
-  transparent:true,opacity:.78,clearcoat:1,envMapIntensity:2.4});
+ const shell=new Physical({color:0xe6f4ff,transparent:true,opacity:.125,
+  roughness:.028,metalness:.08,clearcoat:1,clearcoatRoughness:.025,depthWrite:false,side:2,envMapIntensity:1.14});
+ const glassEdge=new Physical({color:0xc9eaff,roughness:.045,metalness:.22,
+  transparent:true,opacity:.69,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:2.4});
  const drink=new Physical({color:0xb15b0c,emissive:0x9a3e04,emissiveIntensity:.32,transparent:true,opacity:.86,roughness:.28,
   metalness:.05,clearcoat:1,depthWrite:false,side:2,envMapIntensity:.97});
  const foam=new Physical({color:0xffe6aa,transparent:true,opacity:.82,roughness:.49,depthWrite:false});
@@ -140,10 +177,11 @@ export function createElkaToast() {
  const panel=document.createElement('section');
  panel.id='elkaToast';
  panel.hidden=true;
- panel.innerHTML='<div class="elka-toast-title" id="elkaGreeting">С НОВЫМ<br>ГОДОМ!</div><div class="elka-toast-glow"></div><canvas id="elkaGlasses" aria-hidden="true"></canvas>';
+ panel.innerHTML='<div class="elka-toast-title" id="elkaGreeting" aria-label="С Новым годом!"><span aria-hidden="true">С НОВЫМ <br>ГОДОМ!</span></div><div class="elka-toast-glow"></div><canvas id="elkaGlasses" aria-hidden="true"></canvas>';
  document.body.append(panel);
  const text=panel.querySelector('#elkaGreeting');
  const glow=panel.querySelector('.elka-toast-glow');
+ const clink=createGlassClink();
  const canvas=panel.querySelector('canvas');
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0, started=0, rig;
@@ -172,9 +210,10 @@ export function createElkaToast() {
   const reduced=reducedMotion.matches;
   const enter=ease((t-.30)/.88);
   const fade=1-ease((t-4.95)/1.36);
+  if(t>=contact&&t<contact+.5)clink.strike();
   const toastHit=Math.exp(-((t-contact)**2)/.024);
   panel.style.opacity=String(fade);
-  text.style.opacity=String(enter);
+  text.style.opacity=String(enter*.89);
   text.style.transform=reduced?'none':
    `perspective(850px) rotateX(${12*(1-enter)}deg) rotateZ(${Math.sin(t*2.05)*1.5*enter}deg) scale(${enter*(1+.035*Math.sin(t*7)*Math.exp(-t))})`;
   glow.style.opacity=String(.17+toastHit*.54);
@@ -190,6 +229,7 @@ export function createElkaToast() {
  }
  function start(){
   stop();
+  clink.arm();
   panel.hidden=false;
   panel.style.opacity='1';
   text.style.opacity='0';

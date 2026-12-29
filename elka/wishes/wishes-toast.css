@@ -4,26 +4,40 @@
 #elkaToast[hidden]{display:none}
 #elkaToast::before {
  content:""; position:absolute; inset:0; z-index:-1;
- background:radial-gradient(ellipse at 50% 52%,#152a3a24 18%,#05091476 75%,#03060bc9 100%);
+ background:radial-gradient(ellipse at 50% 52%,transparent 34%,#05091438 76%,#03060b8a 100%);
 }
 .elka-toast-title {
- position:absolute; left:0; right:0; top:clamp(72px,15vh,155px);
- font:950 clamp(37px,7vw,107px)/.86 system-ui,sans-serif;
- text-align:center; letter-spacing:.075em; color:#ffe8b8;
- background:linear-gradient(112deg,#fbd385 24%,#fff5ce 40%,#95e8ff 55%,#f4b7ed 67%,#ffb96a 80%);
+ position:absolute; left:clamp(24px,6.6vw,112px); top:25%; width:min(30vw,410px);
+ font:750 clamp(32px,4.35vw,76px)/.93 Georgia,'Times New Roman',serif;
+ text-align:center; letter-spacing:.075em; color:#ffdf8c;
+ filter:drop-shadow(0 2px 3px #201022) drop-shadow(0 0 15px #fd601d7a);
+}
+.elka-toast-title span {
+ display:inline-block;
+ background:linear-gradient(112deg,#ff7835 0%,#ffe48a 28%,#ffb945 39%,#ff426d 55%,#e0ff99 72%,#60e8cc 84%,#ffbb47);
+ background-size:175% 100%; background-position:0 50%;
  background-clip:text; -webkit-text-fill-color:transparent;
- filter:drop-shadow(0 3px 4px #0e162a) drop-shadow(0 0 19px #8cd0ff7d);
+ animation:elkaGreetingSweep 3.8s ease-in-out infinite alternate;
+}
+.elka-toast-title::before,.elka-toast-title::after{
+ content:"";display:block;width:calc(70% + 24px);height:1px;margin:9px auto;
+ background:linear-gradient(90deg,transparent,#f47e45b5,#ffe6abde,#aef59f9c,transparent);
+ box-shadow:0 0 7px #ff8a455c;
 }
 .elka-toast-glow {
  position:absolute; inset:28% 11% 11%;
- mix-blend-mode:screen; background:radial-gradient(ellipse at 50% 37%,#ffe4a497,transparent 34%),
- radial-gradient(ellipse at 38% 38%,#eea34d4d,transparent 53%);
+ mix-blend-mode:screen; background:radial-gradient(ellipse at 50% 37%,#ffe4a480,transparent 34%),
+ radial-gradient(ellipse at 38% 38%,#eea34d3d,transparent 53%);
 }
 #elkaGlasses {
  position:absolute; display:block; pointer-events:none; width:min(80vw,780px);
- aspect-ratio:1.77; left:50%; top:58%; transform:translate(-50%,-50%);
+ aspect-ratio:1.77; left:50%; top:59%; transform:translate(-50%,-50%);
 }
-@media (max-width:620px){
- .elka-toast-title {top:22%;font-size:clamp(34px,10.4vw,63px);}
+@keyframes elkaGreetingSweep{to{background-position:100% 50%}}
+@media (max-width:700px){
+ .elka-toast-title {left:4%;right:4%;width:auto;top:15.2%;font-size:clamp(23px,6.75vw,39px);line-height:1.05;letter-spacing:.045em;}
+ .elka-toast-title br{display:none}
+ .elka-toast-title::before,.elka-toast-title::after{width:63%;margin:5px auto}
  #elkaGlasses {width:min(97vw,530px);top:56%;aspect-ratio:1.48;}
 }
+@media (prefers-reduced-motion:reduce){.elka-toast-title span{animation:none}}
