@@ -1,6 +1,6 @@
 import {openElka} from './scene-vk.mjs?rev=77';
 import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
-import {createElkaToast} from './wishes-toast.mjs?rev=79';
+import {createElkaToast} from './wishes-toast.mjs?rev=80';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=77';
 import {createStudioSpiral} from './spiral.mjs?rev=77';
 import {installCameraControls} from './camera-controls.mjs?rev=78';
@@ -10,7 +10,7 @@ const status=document.querySelector('#status');
 const party=document.querySelector('#elkaPartyButton');
 const music=document.querySelector('#holidayMusic');
 const musicStatus=document.querySelector('#musicStatus');
-const toast=createElkaToast();
+const toast=createElkaToast(()=>stopParty());
 const spiralButton=document.querySelector('#spiralToggle');
 const query=new URLSearchParams(location.search);
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -157,6 +157,7 @@ function cameraState(){
 function stopParty(){
  toast.stop();
  atmosphere.stopParty();
+ scene?.apply({21:false});
 }
 installCameraControls(host,view,{
  limited:Boolean(saved.l),
@@ -172,10 +173,8 @@ installCameraControls(host,view,{
 });
 
 party.addEventListener('click',()=>{
- if(!scene.toggle()){
-  stopParty();
-  return;
- }
+ stopParty();
+ scene.apply({21:true});
  toast.start();
  atmosphere.startParty();
 });

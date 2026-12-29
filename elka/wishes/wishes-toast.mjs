@@ -178,7 +178,7 @@ function updateGlass({side,glass,drinkMesh,surface,bubbles,dummy}, t, reduced) {
  bubbles.instanceMatrix.needsUpdate=true;
 }
 
-export function createElkaToast() {
+export function createElkaToast(onComplete) {
  const panel=document.createElement('section');
  panel.id='elkaToast';
  panel.hidden=true;
@@ -212,7 +212,7 @@ export function createElkaToast() {
  }
  function draw(now){
   const t=(now-started)/1000;
-  if(t>6.35){stop();return;}
+  if(t>6.35){stop();onComplete?.();return;}
   const reduced=reducedMotion.matches;
   const enter=ease((t-.30)/.88);
   const fade=1-ease((t-4.95)/1.36);
