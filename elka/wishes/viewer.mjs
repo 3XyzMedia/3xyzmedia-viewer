@@ -30,7 +30,7 @@ const view={
  yaw:angle(number(saved.o?.[0],-13)),
  pitch:angle(number(saved.o?.[1],5)),
  roll:angle(number(saved.o?.[2],0)),
- distance:number(saved.d,205),
+ distance:number(saved.d,205)*(matchMedia('(max-width: 700px), (pointer: coarse)').matches?2/3:1),
 };
 const target=['x','y','z'].map((_,i)=>number(saved.p?.[i],0)+number(saved.m?.[i],0));
 const homeView={...view},homeTarget=[...target];
