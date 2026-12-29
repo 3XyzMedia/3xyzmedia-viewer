@@ -213,7 +213,7 @@ export function createElkaToast(onComplete) {
  function draw(now){
   const t=(now-started)/1000;
   if(t>6.35){stop();onComplete?.();return;}
-  const reduced=reducedMotion.matches;
+  const reduced=reducedMotion.matches && !matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const enter=ease((t-.30)/.88);
   const fade=1-ease((t-4.95)/1.36);
   const toastHit=Math.exp(-((t-contact)**2)/.024);
@@ -225,7 +225,7 @@ export function createElkaToast(onComplete) {
   if(rig){
    const {renderer,scene,camera,glasses}=rig;
    const move=reduced?0:ease(t/5.6);
-   camera.position.set(mix(-.29,.21,move),.67,mix(9.4,8.35,move));
+   camera.position.set(mix(-.29,.21,move),.67,mix(9.4,8.35,move)*Math.max(1,1.48/camera.aspect));
    camera.lookAt(0,.1,0);
    for(const glass of glasses)updateGlass(glass,t,reduced);
    renderer.render(scene,camera);
@@ -242,7 +242,7 @@ export function createElkaToast(onComplete) {
    try{rig=init();}catch{canvas.hidden=true;}
   }
   if(rig){
-   const width=canvas.clientWidth,height=canvas.clientHeight;
+   const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
    rig.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
    rig.renderer.setSize(width,height,false);
    rig.camera.aspect=width/height;
