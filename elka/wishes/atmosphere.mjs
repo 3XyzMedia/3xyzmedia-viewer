@@ -9,7 +9,7 @@ const weatherMode=enabled?(state.wx||'snow'):'off';
 const weatherIntensity=Math.max(10,Math.min(100,Number(state.wi)||50));
 const weatherSpeed=Math.max(.5,Math.min(3,Number(state.ws)||1));
 let snowW=0,snowH=0,snowParticles=[],snowFrame=0,snowLastTime=0;
-const fireworksEnabled=enabled&&Boolean(state.fw);
+const fireworksEnabled=false; // Continuous fireworks disabled; ELKA party remains independent.
 const fireworksIntensity=Math.max(20,Math.min(100,Number(state.fi)||70));
 const fireworksRate=Math.max(10,Math.min(100,Number(state.fr)||45));
 let fwFrame=0,fwLast=0,fwNextAt=0,fwRockets=[],fwParticles=[],partyTimers=[];
