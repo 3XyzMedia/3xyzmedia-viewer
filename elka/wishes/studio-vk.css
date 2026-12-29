@@ -1,0 +1,30 @@
+@import url("./wishes-toast.css?rev=74");
+html.xyz-elka #pano{background:radial-gradient(ellipse at 50% 58%,#102921 0%,#091718 40%,#050a10 76%)}
+html.xyz-elka #clockLab49 { display:none !important; }
+html.xyz-elka #elkaControls { padding: 5px 0; }
+#elkaControls input[type=range]{width:100%}
+#elkaControls label{display:block;margin:10px 0}
+#elkaCountdown{position:fixed;top:104px;right:24px;z-index:44;max-width:calc(100vw - 48px);
+ color:#ecfff7;border:1px solid transparent;border-radius:12px;padding:9px 14px;
+ background:linear-gradient(120deg,#0b171c,#151124) padding-box,linear-gradient(110deg,#5fffd1,#68b8ff 43%,#c77dff 70%,#ff7b99) border-box;
+ box-shadow:0 0 16px #75ebcd26,0 6px 26px #050707a8;
+ font:500 13px system-ui,sans-serif;pointer-events:none;text-align:right}
+#elkaDigits{font:650 clamp(15px,3vw,23px) system-ui,sans-serif;font-variant-numeric:tabular-nums;display:block}
+#elkaCountdown[hidden]{display:none}
+#elkaCaption{color:#a7e6dd;letter-spacing:.045em}
+html.xyz-elka #fxShortcuts [aria-pressed=true],[data-elka-trigger][aria-pressed=true]{background:#173936;color:#d9fff3;border-color:#86f4d2}
+@media(max-width:600px){#elkaCountdown{top:87px;right:12px}}
+
+/* The tree's celebration is launched by a single persistent control. */
+html.xyz-elka #toolHome,
+html.xyz-elka #fxShortcuts [data-shortcut="21"] { display:none !important; }
+#elkaPartyButton {
+ position:fixed; z-index:52; left:50%; bottom:calc(54px + env(safe-area-inset-bottom));
+ transform:translateX(-50%); min-width:118px; min-height:44px;
+ background:#122f31; color:#f6fffb; border:1px solid #86f4d2;
+ box-shadow:0 0 16px #59ffd852; font:750 14px system-ui,sans-serif; cursor:pointer;
+}
+#elkaPartyButton:focus-visible { outline:2px solid #fff2ce; outline-offset:3px; }
+@media(max-width:600px){
+ #elkaPartyButton { bottom:calc(56px + env(safe-area-inset-bottom)); }
+}

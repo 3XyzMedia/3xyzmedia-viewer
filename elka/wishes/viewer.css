@@ -1,27 +1,30 @@
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#070c13;color:#f0edde}
-*{box-sizing:border-box}
-body{margin:0;min-height:100dvh;overflow:hidden}
-main{position:absolute;inset:0;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 52%,#1a2834,#070c13 72%)}
-main:active{cursor:grabbing}
-header{position:absolute;inset:max(16px,env(safe-area-inset-top)) auto auto 22px;z-index:49;pointer-events:none}
-header small{color:#d8b381;letter-spacing:.18em}
-h1{font:400 clamp(25px,4vw,39px) Georgia,serif;margin:4px 0}
-#snowCanvas,#saluteCanvas,#ambientFireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#elkaCountdown{position:fixed;top:max(22px,env(safe-area-inset-top));right:22px;z-index:49;
- color:#ecfff7;border:1px solid transparent;border-radius:12px;padding:8px 13px;
- background:linear-gradient(120deg,#0b171c,#151124) padding-box,linear-gradient(110deg,#5fffd1,#68b8ff 43%,#c77dff 70%,#ff7b99) border-box;
- box-shadow:0 0 16px #75ebcd26,0 6px 26px #050707a8;
- font:500 13px system-ui,sans-serif;pointer-events:none;text-align:right}
-#elkaDigits{font:650 clamp(15px,3vw,23px) system-ui,sans-serif;font-variant-numeric:tabular-nums;display:block}
-#elkaCaption{color:#a7e6dd;letter-spacing:.045em}
-footer{position:absolute;inset:auto 0 max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:51}
-p{margin:0;color:#d9dfdf;font-size:14px;text-align:center;padding:0 12px}
-button{pointer-events:auto;font:750 14px system-ui;color:#f6fffb;background:#122f31;border:1px solid #86f4d2;
- box-shadow:0 0 16px #59ffd852;border-radius:8px;min-width:118px;min-height:44px;cursor:pointer}
-button:focus-visible{outline:2px solid #fff2ce;outline-offset:3px}
-#zoomButtons{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(83px,calc(env(safe-area-inset-bottom) + 70px));z-index:51;display:grid;gap:6px}
-#zoomButtons button{min-width:45px;padding:0 10px;font-size:23px}
-#zoomButtons button:disabled{opacity:.42;cursor:default}
-#viewerActions{display:flex;justify-content:center;gap:9px}
-[hidden]{display:none}
-@media(max-width:600px){#elkaCountdown{top:76px;right:13px}}
+/* Presentation rules from Studio. */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;font-family:Arial,sans-serif}
+#pano{position:absolute;inset:0}
+#snowOverlay{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:none}
+#fireworksOverlay{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;display:none}
+#toolbar{position:fixed;left:16px;top:16px;z-index:50;display:flex;gap:5px;padding:5px;border-radius:12px;background:rgba(5,8,14,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);max-width:calc(100vw - 76px);box-sizing:border-box}
+.tool{min-width:36px;height:36px;border:0;border-radius:9px;cursor:pointer;background:rgba(255,255,255,.10);color:#fff;font-size:14px;font-weight:800}
+.tool.play{min-width:62px;font-size:12px}
+@media(max-width:600px){#toolbar{left:7px;top:7px;gap:3px;padding:3px}.tool{min-width:30px;height:32px;padding:0 6px;font-size:12px;border-radius:8px}.tool.play{min-width:55px;font-size:11px}#toolEffects{min-width:43px;font-size:10px}#panelToggle{right:7px;top:7px;width:34px;height:34px}#brand{top:49px;left:7px;max-width:calc(100vw - 32px);padding:5px 8px}#subtitle,#contact{display:none}#brand.expanded #subtitle,#brand.expanded #contact{display:block}#help{left:7px;bottom:48px;padding:6px 8px;font-size:10px;max-width:calc(100vw - 30px)}}
+.tool.active{background:#fff;color:#0b0f16}
+#brand{position:fixed;left:16px;top:68px;z-index:45;color:#fff;cursor:pointer;pointer-events:auto;background:rgba(5,8,14,.62);backdrop-filter:blur(8px);padding:7px 14px;border-radius:10px;border:1px solid rgba(78,235,255,.32);font-weight:700;letter-spacing:.35px;pointer-events:auto;max-width:380px;text-shadow:0 0 5px rgba(100,245,255,.35),0 0 14px rgba(65,190,255,.22);box-shadow:0 0 18px rgba(45,220,255,.13),inset 0 0 12px rgba(60,210,255,.055)}
+#xyz70Loading{position:fixed;inset:0;z-index:2000000;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(3,7,13,.93);color:#dffaff;font-family:Arial,sans-serif;transition:opacity .34s ease,visibility .34s ease}
+#xyz70Loading.done{opacity:0;visibility:hidden}
+#xyz70Loading .meter{width:min(300px,82vw);text-align:center;background:rgba(4,17,29,.86);padding:18px 20px;border:1px solid #20d6f2;border-radius:15px;box-shadow:0 0 35px rgba(19,195,243,.19)}
+#xyz70Loading .num{font-weight:800;font-size:40px;letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(45,240,255,.65)}
+#xyz70Loading .track{height:5px;background:#173341;border-radius:5px;overflow:hidden;margin:11px 0}
+#xyz70Loading .bar{height:100%;width:0;background:linear-gradient(90deg,#06b7ec,#66fff5);transition:width .1s linear}
+#xyz70Loading .phase{font-size:11px;color:#9ecee0}
+#toolbar .tool{border:1px solid rgba(65,211,231,.38)!important;box-shadow:inset 0 0 0 1px rgba(7,208,249,.10),0 0 7px rgba(26,215,240,.13);transition:border-color .17s,box-shadow .17s,background .17s}
+#toolbar .tool.xyz70-on,#toolbar .tool.active,#toolbar #toolEffects:not(.off){border:1px solid #57fff2!important;box-shadow:0 0 8px rgba(67,246,234,.58),0 0 21px rgba(43,204,245,.35),inset 0 0 11px rgba(30,230,235,.13)!important}
+#toolbar .tool.xyz70-on{background:rgba(21,103,123,.53);color:#ecffff}
+.fx-shortcuts{position:fixed;left:8px;bottom:calc(55px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:4px;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:thin}.fx-shortcuts[hidden]{display:none!important}.fx-shortcuts button{flex:none;min-height:38px;padding:4px 9px;border:1px solid #378790;border-radius:7px;background:#091c28;color:#c6ffff;font:bold 11px Arial;cursor:pointer}@media(pointer:coarse){.fx-shortcuts button{min-height:44px}}
+#xyz70Loading{flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px;box-sizing:border-box}#xyz70Loading .splash52{max-width:min(90vw,760px);max-height:46vh;object-fit:contain;border-radius:10px}#xyz70Loading .intro52{text-align:center;max-width:min(85vw,660px);color:#e5f6ff;overflow-wrap:anywhere}
+#pano{touch-action:none;cursor:grab}
+#pano:active{cursor:grabbing}
+#brand{margin:0;font:700 12px Arial,sans-serif;cursor:default}
+#elkaPartyButton{border-radius:8px}
+#musicStatus{position:fixed;left:16px;top:104px;z-index:53;color:#d9faff;font-size:12px}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}

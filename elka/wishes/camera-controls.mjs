@@ -47,9 +47,4 @@ export function installCameraControls(host,view,{draw,pan,limited,near,far}){
   const units=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;
   zoom(Math.exp(Math.max(-400,Math.min(400,e.deltaY*units))*.002));
  },{passive:false});
- for(const [id,factor] of [['zoomIn',.78],['zoomOut',1/.78]]){
-  const button=document.getElementById(id);
-  button.disabled=limited;
-  button.addEventListener('click',()=>zoom(factor));
- }
 }

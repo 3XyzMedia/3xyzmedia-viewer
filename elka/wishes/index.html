@@ -1,32 +1,40 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="xyz-elka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ёлка желаний · 3XyzMedia</title>
-<link rel="stylesheet" href="./viewer.css?rev=76">
-<link rel="stylesheet" href="./wishes-toast.css?rev=74">
-<script type="module" src="./viewer.mjs?rev=76a"></script>
+<title>Ёлка желаний · 3XyzMedia RGB Bridge™</title>
+<link rel="stylesheet" href="./viewer.css?rev=77">
+<link rel="stylesheet" href="./studio-vk.css?rev=77">
+<script type="module" src="./viewer.mjs?rev=77"></script>
 </head>
 <body>
-<main id="viewer" aria-label="Интерактивная 3D-ёлка"></main>
-<canvas id="snowCanvas" aria-hidden="true" hidden></canvas>
-<canvas id="ambientFireworks" aria-hidden="true" hidden></canvas>
-<canvas id="saluteCanvas" aria-hidden="true" hidden></canvas>
-<header><small>3XyzMedia</small><h1>Ёлка желаний</h1></header>
-<div id="elkaCountdown" hidden><span id="elkaCaption">До Нового года</span><time id="elkaDigits" role="timer" aria-live="off"></time></div>
-<div id="zoomButtons" role="group" aria-label="Расстояние до ёлки">
-  <button id="zoomIn" type="button" aria-label="Приблизить">+</button>
-  <button id="zoomOut" type="button" aria-label="Отдалить">−</button>
+<main id="pano" aria-label="Интерактивная 3D-ёлка"></main>
+<canvas id="snowOverlay" aria-hidden="true"></canvas>
+<canvas id="fireworksOverlay" aria-hidden="true"></canvas>
+<div id="toolbar">
+  <button class="tool play" id="toolPlay" type="button" aria-pressed="false" disabled>▶ PLAY</button>
+  <button class="tool" id="toolMusic" type="button" aria-pressed="false" hidden>▶/MP3</button>
 </div>
-<footer>
-  <p id="status" role="status">Загрузка модели…</p>
-  <p id="musicStatus" role="status" hidden>Трек по ссылке не загрузился</p>
-  <div id="viewerActions">
-    <button id="spiralToggle" type="button" hidden>СПИРАЛЬ</button>
-    <button id="partyToggle" type="button" aria-pressed="false" disabled>ЁЛКА</button>
-  </div>
-</footer>
+<p id="brand">3XyzMedia RGB Bridge™</p>
+<div id="elkaCountdown" hidden><span id="elkaCaption">До Нового года</span><time id="elkaDigits" role="timer" aria-live="off"></time></div>
+<nav id="fxShortcuts" class="fx-shortcuts" aria-label="Эффекты сцены">
+  <button id="spiralToggle" data-shortcut="5" type="button" hidden>SPIRAL</button>
+</nav>
+<button id="elkaPartyButton" class="tool" type="button" aria-pressed="false" disabled>ЁЛКА</button>
+<p id="status" role="status"></p>
+<p id="musicStatus" role="status" hidden></p>
+<div id="xyz70Loading" aria-live="polite" role="status">
+ <img class="splash52" hidden alt="">
+ <div class="intro52" hidden></div>
+ <div class="meter">
+  <div>3XyzMedia RGB Bridge™</div>
+  <div style="padding:6px 0;color:#9ce7f4;font-size:12px">Интерактивный 3D-просмотрщик</div>
+  <div id="xyz70Percent" class="num">0%</div>
+  <div class="track"><div id="xyz70Progress" class="bar"></div></div>
+  <div id="xyz70Phase" class="phase">Загрузка ёлки…</div>
+ </div>
+</div>
 <audio id="holidayMusic" preload="none"></audio>
 </body>
 </html>
