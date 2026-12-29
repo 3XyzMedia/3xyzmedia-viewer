@@ -1,0 +1,23 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#070c13;color:#f0edde}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;overflow:hidden}
+main{position:absolute;inset:0;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 52%,#1a2834,#070c13 72%)}
+main:active{cursor:grabbing}
+header{position:absolute;inset:max(16px,env(safe-area-inset-top)) auto auto 22px;z-index:49;pointer-events:none}
+header small{color:#d8b381;letter-spacing:.18em}
+h1{font:400 clamp(25px,4vw,39px) Georgia,serif;margin:4px 0}
+#snowCanvas,#saluteCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#elkaCountdown{position:fixed;top:max(22px,env(safe-area-inset-top));right:22px;z-index:49;
+ color:#ecfff7;border:1px solid transparent;border-radius:12px;padding:8px 13px;
+ background:linear-gradient(120deg,#0b171c,#151124) padding-box,linear-gradient(110deg,#5fffd1,#68b8ff 43%,#c77dff 70%,#ff7b99) border-box;
+ box-shadow:0 0 16px #75ebcd26,0 6px 26px #050707a8;
+ font:500 13px system-ui,sans-serif;pointer-events:none;text-align:right}
+#elkaDigits{font:650 clamp(15px,3vw,23px) system-ui,sans-serif;font-variant-numeric:tabular-nums;display:block}
+#elkaCaption{color:#a7e6dd;letter-spacing:.045em}
+footer{position:absolute;inset:auto 0 max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:51}
+p{margin:0;color:#d9dfdf;font-size:14px;text-align:center;padding:0 12px}
+button{pointer-events:auto;font:750 14px system-ui;color:#f6fffb;background:#122f31;border:1px solid #86f4d2;
+ box-shadow:0 0 16px #59ffd852;border-radius:8px;min-width:118px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid #fff2ce;outline-offset:3px}
+[hidden]{display:none}
+@media(max-width:600px){#elkaCountdown{top:76px;right:13px}}
