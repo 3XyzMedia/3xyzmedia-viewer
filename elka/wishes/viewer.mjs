@@ -4,6 +4,7 @@ import {createElkaToast} from './wishes-toast.mjs?rev=80';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=77';
 import {createStudioSpiral} from './spiral.mjs?rev=77';
 import {installCameraControls} from './camera-controls.mjs?rev=78';
+import {createLabel20K} from './label-20k.mjs?rev=81';
 
 const host=document.querySelector('#pano');
 const status=document.querySelector('#status');
@@ -79,7 +80,7 @@ function showProgress({loaded,total}){
  document.querySelector('#xyz70Progress').style.width=pct===null?'':pct+'%';
  phase.textContent=total&&loaded>=total?'Подготовка модели…':'Загрузка GLB…';
 }
-let scene,startRequest=0,spiral;
+let scene,startRequest=0,spiral,label;
 const playButton=document.querySelector('#toolPlay');
 const musicButton=document.querySelector('#toolMusic');
 const homeButton=document.querySelector('#toolHome');
@@ -151,6 +152,7 @@ function cameraState(){
    y:Math.abs(cosPitch)*cosRoll,z:horizon*(-cosYaw*dy*cosRoll+sinYaw*sinRoll)},
   right:{x:horizon*(cosYaw*cosRoll-sinYaw*dy*sinRoll),y:Math.abs(cosPitch)*sinRoll,
    z:horizon*(-sinYaw*cosRoll-cosYaw*dy*sinRoll)},
+  target,distance:radius,
   axis: typeof saved.u==='string'?saved.u:'Y',
  };
 }
@@ -198,10 +200,41 @@ function prepareAuthorEffects(){
  scene.setSurfaceFrame(now=>{
   fire?.frame(now,saved);
   spiral?.frame(now);
+  label?.frame(now);
  });
+ // Before rev81 the Elka exporter discarded labelfx. Recover the already shared
+ // card specifically; all new links carry an explicit choice, including 'none'.
+ const legacyCard=query.get('card')==='scene-20261229194450-0abac8ba';
+ const requested=query.get('labelfx')??saved.labelFx??(legacyCard?'gpu20k':'none');
+ if(enabled&&requested==='gpu20k'){
+  const brand=document.querySelector('#brand');
+  brand.setAttribute('role','button');brand.tabIndex=0;
+  brand.setAttribute('aria-pressed','false');
+  brand.title='MORPH 20K · нажмите для запуска';
+  const controls={...saved.g20?.controls};
+  const labelFile=new URL(localPreview?'../../LABEL_RGB_20000.xyzrgb.bin':'../../v19/LABEL_RGB_20000.xyzrgb.bin',import.meta.url);
+  label=createLabel20K(source,scene.draw,cameraState,controls,labelFile);
+  let restoreFire=false;
+  const finish=()=>{
+   if(restoreFire)fire?.start();
+   restoreFire=false;
+   brand.setAttribute('aria-pressed','false');
+  };
+  const playLabel=()=>{
+   if(label.active){label.stop();return;}
+   spiral?.stop();
+   restoreFire=Boolean(fire?.active);
+   if(restoreFire)fire.stop();
+   brand.setAttribute('aria-pressed','true');
+   label.start(finish).catch(error=>{console.warn('LABEL 20K',error);status.textContent=error.message;});
+  };
+  brand.addEventListener('click',playLabel);
+  brand.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();playLabel();}});
+ }
  if(enabled&&saved.ef&&saved.fxButtons?.includes(5)){
   spiralButton.hidden=false;
   spiralButton.addEventListener('click',()=>{
+   label?.stop();
    spiral ||= createStudioSpiral(source,scene.draw);
    spiralButton.setAttribute('aria-pressed','true');
    spiralButton.disabled=true;
@@ -232,6 +265,7 @@ try{
  party.disabled=false;
  playButton.disabled=false;
  homeButton.disabled=false;
+ setRotation(saved.b===1||saved.b===true);
  if(autoMusic&&!manualPause)startMusic(true);
  atmosphere.start();
  document.querySelector('#xyz70Percent').textContent='100%';
