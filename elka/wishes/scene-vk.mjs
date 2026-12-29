@@ -4244,7 +4244,7 @@ void main() {
       float core=exp(-r*33.)*.80;
       gl_FragColor=vec4(mix(vColor,vec3(1.,.96,.88),core*.80),min(1.,(halo+core)*vGain));
       #include <colorspace_fragment>
-    }`}),o=new Ei(t,a);return o.renderOrder=10,i.add(o),{colors:s,gains:r,material:a,points:o}}function createTreeWishEffect(canvas, camera, tree, tip, options) {
+    }`}),o=new Ei(t,a);return o.renderOrder=10,i.add(o),{colors:s,gains:r,material:a}}function createTreeWishEffect(canvas, camera, tree, tip, options) {
   const balls = tree.children.filter(node => /^Bauble_\d+$/.test(node.name));
   const point = new D();
   const rayDirection = new D();
@@ -4275,17 +4275,6 @@ void main() {
   starGlow.colors.setXYZ(0, 1, 0.68, 0.27);
   starGlow.colors.needsUpdate = true;
 
-  const sparkNodes = tree.children.filter(node => /^(Fairy_|Bauble_)/.test(node.name)).map(node => {
-    const position = node.position.clone();
-    const outward = new D(position.x-starPosition.x,0,position.z-starPosition.z).normalize();
-    position.addScaledVector(outward,.025);
-    return {node:{position}};
-  });
-  const sparks=t0(tree,sparkNodes);
-  sparks.points.name="WishSilverSparks";
-  sparks.points.visible=false;
-  for(let i=0;i<sparkNodes.length;i++)sparks.colors.setXYZ(i,.82,.92,1);
-  sparks.colors.needsUpdate=true;
   let pulseStarted = -Infinity;
   let ballHeight = 0;
   let pointerStart;
@@ -4352,12 +4341,6 @@ void main() {
     draw(time) {
       const elapsed = (time - pulseStarted) / 1000;
       const glow = elapsed < 0 || elapsed > 1.9 ? 0 : Math.max(0,1-Math.abs(elapsed-.85)/.95);
-      const active=Number.isFinite(elapsed)&&elapsed>=0&&elapsed<1.9;
-      sparks.points.visible=active;
-      const fade=active?Math.sin(Math.PI*elapsed/1.9):0;
-      sparks.material.uniforms.pixelScale.value=canvas.height*1.6;
-      for(let i=0;i<sparkNodes.length;i++)sparks.gains.setX(i,active?fade*3.5*Math.pow(.5+.5*Math.sin(elapsed*18+i*2.39),4):0);
-      sparks.gains.needsUpdate=true;
       star.lookAt(camera.getWorldPosition(cameraPosition));
       star.scale.setScalar(0.13 * (1 + glow * .85));
       starMaterial.color.setRGB(1 + glow, 0.67 + glow * 0.75, 0.23 + glow * 0.6);
