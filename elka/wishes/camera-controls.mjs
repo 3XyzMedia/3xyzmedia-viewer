@@ -1,6 +1,7 @@
-export function installCameraControls(host,view,{draw,pan,limited,near,far}){
+export function installCameraControls(host,view,{draw,pan,onOrbit,limited,near,far}){
  const pointers=new Map();
  let anchor;
+ const pitchLimit=179*Math.PI/180;
  const pair=(a,b)=>({
   x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,
   distance:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))
@@ -36,8 +37,9 @@ export function installCameraControls(host,view,{draw,pan,limited,near,far}){
   }
   const dx=a.x-anchor.x,dy=a.y-anchor.y;
   if(Math.hypot(dx,dy)<6)return;
+  onOrbit();
   view.yaw=anchor.yaw-dx*.008;
-  view.pitch=Math.max(-1.15,Math.min(1.15,anchor.pitch+dy*.007));
+  view.pitch=Math.max(-pitchLimit,Math.min(pitchLimit,anchor.pitch+dy*.007));
   draw();
  });
  const end=e=>{if(pointers.delete(e.pointerId))resetAnchor();};

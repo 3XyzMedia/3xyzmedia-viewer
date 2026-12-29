@@ -3,7 +3,7 @@ import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
 import {createElkaToast} from './wishes-toast.mjs?rev=74a';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=77';
 import {createStudioSpiral} from './spiral.mjs?rev=77';
-import {installCameraControls} from './camera-controls.mjs?rev=77';
+import {installCameraControls} from './camera-controls.mjs?rev=78';
 
 const host=document.querySelector('#pano');
 const status=document.querySelector('#status');
@@ -32,9 +32,11 @@ const view={
  distance:number(saved.d,205),
 };
 const target=['x','y','z'].map((_,i)=>number(saved.p?.[i],0)+number(saved.m?.[i],0));
+const homeView={...view},homeTarget=[...target];
 const volume=clamp(number(saved.mv,30)/100,0,1);
 music.volume=volume;
 music.loop=true;
+music.playsInline=true;
 function readAudio(input){
  if(!input)return;
  try{
@@ -80,13 +82,29 @@ function showProgress({loaded,total}){
 let scene,startRequest=0,spiral;
 const playButton=document.querySelector('#toolPlay');
 const musicButton=document.querySelector('#toolMusic');
-let rotating=false,lastFrame=0;
-playButton.addEventListener('click',()=>{
- rotating=!rotating;
+const homeButton=document.querySelector('#toolHome');
+let rotating=false,lastFrame=0,frame=0;
+function advanceOrbit(now){
+ if(lastFrame)view.yaw-=angle(clamp(number(saved.w,3),.5,12))*Math.min(.25,(now-lastFrame)/1000);
+ lastFrame=now;
+ scene.draw();
+ frame=requestAnimationFrame(advanceOrbit);
+}
+function setRotation(active){
+ rotating=active;
+ cancelAnimationFrame(frame);
+ if(active)frame=requestAnimationFrame(advanceOrbit);
  lastFrame=0;
  playButton.textContent=rotating?'■ STOP':'▶ PLAY';
  playButton.setAttribute('aria-pressed',String(rotating));
  playButton.classList.toggle('xyz70-on',rotating);
+}
+playButton.addEventListener('click',()=>setRotation(!rotating));
+homeButton.addEventListener('click',()=>{
+ setRotation(false);
+ Object.assign(view,homeView);
+ target.splice(0,target.length,...homeTarget);
+ scene.draw();
 });
 musicButton.hidden=!music.hasAttribute('src');
 function syncMusic(){
@@ -94,47 +112,58 @@ function syncMusic(){
  musicButton.setAttribute('aria-pressed',String(!music.paused));
 }
 for(const event of ['play','pause'])music.addEventListener(event,syncMusic);
-function startMusic(){
+const autoMusic=saved.musicGesture!==false;
+let manualPause=false,musicPending=false;
+function startMusic(quiet=false){
+ if(!music.hasAttribute('src')||musicPending||!music.paused)return;
+ musicPending=true;
  const request=++startRequest;
  musicStatus.hidden=true;
- music.play().catch(()=>{
-  if(startRequest!==request)return;
+ music.play().catch(error=>{
+  if(startRequest!==request||(quiet&&error.name==='NotAllowedError'))return;
   musicStatus.textContent='Трек по ссылке не загрузился';
   musicStatus.hidden=false;
- });
+ }).finally(()=>{musicPending=false;});
+}
+function resumeMusicOnGesture(event){
+ if(event.isTrusted&&autoMusic&&!manualPause&&!event.target?.closest?.('#toolMusic'))startMusic();
+}
+for(const type of ['pointerdown','pointerup','touchend','click','keydown','wheel']){
+ addEventListener(type,resumeMusicOnGesture,{capture:true,passive:true});
 }
 musicButton.addEventListener('click',()=>{
- if(music.paused)startMusic();else {++startRequest;music.pause();}
+ manualPause=!music.paused;
+ if(manualPause){++startRequest;music.pause();}
+ else startMusic();
 });
 function cameraState(){
  const {yaw,pitch,roll}=view;
  const radius=view.distance;
  const [x,y,z]=target;
- const dx=Math.sin(yaw)*Math.cos(pitch),dy=Math.sin(pitch),dz=Math.cos(yaw)*Math.cos(pitch);
+ const cosPitch=Math.cos(pitch),horizon=cosPitch<0?-1:1;
+ const sinYaw=Math.sin(yaw),cosYaw=Math.cos(yaw),dy=Math.sin(pitch);
+ const dx=sinYaw*cosPitch,dz=cosYaw*cosPitch;
  const sinRoll=Math.sin(roll),cosRoll=Math.cos(roll);
  return {
   cam:{x:x+radius*dx,y:y+radius*dy,z:z+radius*dz},
   f:{x:-dx,y:-dy,z:-dz},
-  up:{x:-Math.sin(yaw)*dy*cosRoll-Math.cos(yaw)*sinRoll,
-   y:Math.cos(pitch)*cosRoll,z:-Math.cos(yaw)*dy*cosRoll+Math.sin(yaw)*sinRoll},
-  right:{x:Math.cos(yaw)*cosRoll-Math.sin(yaw)*dy*sinRoll,y:Math.cos(pitch)*sinRoll,
-   z:-Math.sin(yaw)*cosRoll-Math.cos(yaw)*dy*sinRoll},
+  up:{x:horizon*(-sinYaw*dy*cosRoll-cosYaw*sinRoll),
+   y:Math.abs(cosPitch)*cosRoll,z:horizon*(-cosYaw*dy*cosRoll+sinYaw*sinRoll)},
+  right:{x:horizon*(cosYaw*cosRoll-sinYaw*dy*sinRoll),y:Math.abs(cosPitch)*sinRoll,
+   z:horizon*(-sinYaw*cosRoll-cosYaw*dy*sinRoll)},
   axis: typeof saved.u==='string'?saved.u:'Y',
  };
 }
 function stopParty(){
- ++startRequest;
- music.pause();
- music.currentTime=0;
  toast.stop();
  atmosphere.stopParty();
- musicStatus.hidden=true;
 }
 installCameraControls(host,view,{
  limited:Boolean(saved.l),
  near:saved.dl?Math.max(28,85*number(saved.dn,.25)):28,
  far:saved.dl?Math.max(view.distance,85*number(saved.df,4)):1100,
  draw:()=>scene?.draw(),
+ onOrbit:()=>{if(rotating)setRotation(false);},
  pan(dx,dy){
   const {right,up}=cameraState();
   const scale=view.distance*.84/Math.max(1,host.clientHeight);
@@ -149,11 +178,12 @@ party.addEventListener('click',()=>{
  }
  toast.start();
  atmosphere.startParty();
- if(music.hasAttribute('src'))startMusic();
 });
 addEventListener('pagehide',event=>{
  if(event.persisted)return;
  stopParty();
+ setRotation(false);
+ music.pause();
  atmosphere.stop();
 });
 function prepareAuthorEffects(){
@@ -169,8 +199,6 @@ function prepareAuthorEffects(){
  scene.setSurfaceFrame(now=>{
   fire?.frame(now,saved);
   spiral?.frame(now);
-  if(rotating&&lastFrame)view.yaw-=angle(clamp(number(saved.w,3),.5,12))*Math.min(.05,(now-lastFrame)/1000);
-  lastFrame=now;
  });
  if(enabled&&saved.ef&&saved.fxButtons?.includes(5)){
   spiralButton.hidden=false;
@@ -204,6 +232,8 @@ try{
  party.dataset.elkaTrigger='';
  party.disabled=false;
  playButton.disabled=false;
+ homeButton.disabled=false;
+ if(autoMusic&&!manualPause)startMusic(true);
  atmosphere.start();
  document.querySelector('#xyz70Percent').textContent='100%';
  document.querySelector('#xyz70Progress').style.width='100%';

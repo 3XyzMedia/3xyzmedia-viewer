@@ -16,7 +16,6 @@ html.xyz-elka #fxShortcuts [aria-pressed=true],[data-elka-trigger][aria-pressed=
 @media(max-width:600px){#elkaCountdown{top:87px;right:12px}}
 
 /* The tree's celebration is launched by a single persistent control. */
-html.xyz-elka #toolHome,
 html.xyz-elka #fxShortcuts [data-shortcut="21"] { display:none !important; }
 #elkaPartyButton {
  position:fixed; z-index:52; left:50%; bottom:calc(54px + env(safe-area-inset-bottom));
