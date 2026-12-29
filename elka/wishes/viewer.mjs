@@ -49,9 +49,16 @@ function readAudio(input){
   return url.href;
  }catch{}
 }
-const linkedTrack=readAudio(query.get('mp3')||saved.mp);
+const audioInput=query.get('mp3')||saved.mp;
+const linkedTrack=readAudio(audioInput);
+const localPreview=['127.0.0.1','localhost'].includes(location.hostname);
 if(linkedTrack)music.src=linkedTrack;
-else if(['127.0.0.1','localhost'].includes(location.hostname))music.src=new URL('../wishes-music.mp3',location.href);
+else if(!audioInput && saved.mp!==''){
+ if(localPreview)music.src=new URL('../wishes-music.mp3',location.href);
+ else if(saved.mp===undefined && saved.musicGesture!==false){
+  music.src=new URL('../../assets/music/Elka_Prazdnik.mp3',import.meta.url);
+ }
+}
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function startSnow(){
