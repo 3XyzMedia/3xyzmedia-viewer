@@ -1,4 +1,4 @@
-import {openElka} from './scene-vk.mjs?rev=77';
+import {openElka} from './scene-vk.mjs?rev=90';
 import {createSurfaceFire,hasModelFire} from './surface-fire.mjs?rev=76';
 import {createElkaToast} from './wishes-toast.mjs?rev=83';
 import {createStudioAtmosphere} from './atmosphere.mjs?rev=84';
