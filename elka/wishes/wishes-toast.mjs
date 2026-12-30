@@ -37,8 +37,8 @@ function createGlassClink() {
     ring.type='sine';
     ring.frequency.setValueAtTime(frequency*multiplier,t);
     envelope.gain.setValueAtTime(.0001,t);
-    envelope.gain.exponentialRampToValueAtTime(gain*intensity,t+.0015);
-    envelope.gain.exponentialRampToValueAtTime(gain*intensity*.36,t+length*.22);
+    envelope.gain.exponentialRampToValueAtTime(gain*intensity*1.8,t+.0015);
+    envelope.gain.exponentialRampToValueAtTime(gain*intensity*.648,t+length*.22);
     envelope.gain.exponentialRampToValueAtTime(.0001,t+length);
     ring.connect(envelope);
     envelope.connect(audio.destination);
@@ -243,7 +243,7 @@ export function createElkaToast(onComplete) {
   }
   if(rig){
    const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
-   rig.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+   rig.renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.5));
    rig.renderer.setSize(width,height,false);
    rig.camera.aspect=width/height;
    rig.camera.updateProjectionMatrix();
