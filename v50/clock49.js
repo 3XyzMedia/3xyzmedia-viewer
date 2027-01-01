@@ -56,12 +56,50 @@ for(const side of [1,-1]){
  let particleFX,raf=0,startTime=0,from=[],lastTouch=performance.now(),flight=null,preset=0,lastFrame=0;
  const modelCanvas=document.getElementById('glbScene36');
  const blocked=()=>document.getElementById('fxToggle')?.getAttribute('aria-pressed')==='false'||document.getElementById('toolEffects')?.getAttribute('aria-pressed')==='false';
+ const zones = new Map([
+  ['Europe/Moscow', 3],
+  ['Asia/Magadan', 11]
+ ]);
+ let zone = '', formatter, cachedMinute, zonedHour;
+ function selectZone(value) {
+  zone = zones.has(value) ? value : '';
+  cachedMinute = undefined;
+  formatter = null;
+  if (zone) {
+   try {
+    formatter = new Intl.DateTimeFormat('en-GB', {
+     timeZone: zone, hour: '2-digit', hourCycle: 'h23'
+    });
+   } catch {
+    // Older mobile engines can lack the IANA entry for Magadan.
+   }
+  }
+ }
+ function clockHour(date) {
+  if (!zone) return date.getHours();
+  const minute = Math.floor(date.getTime() / 60000);
+  if (minute !== cachedMinute) {
+   cachedMinute = minute;
+   zonedHour = formatter ? Number(formatter.format(date)) :
+    (date.getUTCHours() + zones.get(zone)) % 24;
+  }
+  return zonedHour;
+ }
+ function setTimeZone(value) {
+  if (!clock || blocked() || !zones.has(value)) return;
+  selectZone(value);
+  opts[11] = true;
+  from = hands.map(h => h.o.rotation.z);
+  startTime = performance.now();
+  schedule();
+  window.dispatchEvent(new Event('clock49-change'));
+ }
  function schedule(){if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){
   raf=0;const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
   const active=!blocked(), busy=!!particleFX?.mode;
   extras.visible=active&&!busy;fx.visible=clock;
-  const date=new Date(),sec=date.getSeconds()+date.getMilliseconds()/1000,min=date.getMinutes()+sec/60,hour=date.getHours()%12+min/60;
+  const date=new Date(),sec=date.getSeconds()+date.getMilliseconds()/1000,min=(zone?date.getUTCMinutes():date.getMinutes())+sec/60,hour=clockHour(date)%12+min/60;
   const phase=Math.min(1,Math.max(0,(now-startTime)/2200)),sm=phase*phase*(3-2*phase);
   for(const [idx,h] of hands.entries()){
    if(busy && particleFX.mode !== 'fire')continue;
@@ -96,6 +134,6 @@ for(const side of [1,-1]){
  if(t>0&&Math.hypot(start.x+t*dir.x,start.y+t*dir.y)<.163)toggle(11)
  },true);
  document.addEventListener('wheel',()=>{lastTouch=performance.now();flight=null},{passive:true});
- const api={clock,toggle,connect(f){particleFX=f;schedule()},state:()=>({...opts}),apply(s){Object.assign(opts,s||{});schedule()},refresh:schedule};
+ const api={clock,toggle,setTimeZone,get timeZone(){return zone},connect(f){particleFX=f;schedule()},state:()=>({...opts}),apply(s){Object.assign(opts,s||{});schedule()},refresh:schedule};
  return api;
 }

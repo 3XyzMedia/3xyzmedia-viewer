@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><base href="../v19/">
-<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v49/clock-fx.js","../v49/clock49.js":"../v49/clock49.js?zones=1"}}</script><script>if(!location.search)location.replace("https://3xyzmedia.github.io/3xyzmedia-viewer/v49/?model=Prism_Clock_Live.glb&fxui=1&v=jeyJwIjpbMCwwLDBdLCJtIjpbMCwwLDBdLCJvIjpbMTUsNywwXSwiZCI6MTc1LCJ1IjoiWSIsImVmIjoxLCJmeEJ1dHRvbnMiOls5LDEwLDExLDEyLDE1LDE3LDhdLCJjbG9jayI6e319")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v49/clock-fx.js"}}</script><script>if(!location.search)location.replace("https://3xyzmedia.github.io/3xyzmedia-viewer/v49/?model=Prism_Clock_Live.glb&fxui=1&v=jeyJwIjpbMCwwLDBdLCJtIjpbMCwwLDBdLCJvIjpbMTUsNywwXSwiZCI6MTc1LCJ1IjoiWSIsImVmIjoxLCJmeEJ1dHRvbnMiOls5LDEwLDExLDEyLDE1LDE3LDhdLCJjbG9jayI6e319")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b12"><meta name="description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
 <meta property="og:title" content="3XyzMedia RGB Bridge™ — From Geometry to Gaussian Reality">
 <meta property="og:description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
@@ -8,14 +8,6 @@
 <meta property="og:url" content="https://3xyzmedia.github.io/3xyzmedia-viewer/">
 <title>3XyzMedia RGB Bridge™</title>
 <link rel="stylesheet" href="viewer.css?v=15" />
-<style>
-#fxShortcuts button[data-clock-zone][aria-pressed="true"] {
- background:#145355;
- border-color:#70ffdf;
- color:#fff;
- box-shadow:inset 0 0 8px #48f6c94a;
-}
-</style>
 <style>#videoFloat,#videoBox{z-index:1000002!important}#videoDrag,#videoDrag22{display:flex;align-items:center;gap:8px;min-height:42px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#affff2;font:12px Arial}#videoDrag span,#videoDrag22 span{flex:1}#videoDrag button,#videoDrag22 button{flex:none;min-width:30px;min-height:30px}#videoDrag.dragging-video,#videoDrag22.dragging-video{cursor:grabbing}#videoFloat.video-expanded52 #videoDrag{cursor:default}</style><style>
 #videoMobileControls{gap:4px;align-items:center;padding:3px 0 0}
 #videoMobileControls button{flex:none;min-width:36px;min-height:36px;padding:4px;border:1px solid #456;border-radius:6px;background:#123;color:white}
@@ -129,35 +121,6 @@ window.addEventListener('mesh-fx-ready',()=>{
    original?.(activeId);
  };
  if(!Array.isArray(state.fxButtons)&&state.meshFX37&&q.get('fxui')!=='0')window.xyzFxButtons.render([1,4,6,7],window.xyzViewPlayFX);
- const time = document.querySelector('#fxShortcuts [data-shortcut="11"]');
- const clock = window.clock49;
- if (time && clock) {
-   time.title = 'Местное время';
-   time.dataset.clockZone = '';
-   const buttons = [time];
-   for (const [label, zone] of [['Москва', 'Europe/Moscow'], ['Магадан', 'Asia/Magadan']]) {
-     const button = document.createElement('button');
-     button.type = 'button';
-     button.textContent = label;
-     button.dataset.clockZone = zone;
-     button.onclick = () => {
-       if (!enabled()) return;
-       window.xyzViewer20k?.stop();
-       clock.toggle(11, zone);
-     };
-     buttons[buttons.length - 1].after(button);
-     buttons.push(button);
-   }
-   function syncTimeButtons() {
-     const running = enabled() && clock.state()[11];
-     for (const button of buttons) {
-       button.setAttribute('aria-pressed', String(!!running && button.dataset.clockZone === clock.timeZone));
-     }
-   }
-   window.addEventListener('clock49-change', syncTimeButtons);
-   document.getElementById('fxToggle').addEventListener('click', syncTimeButtons);
-   syncTimeButtons();
- }
  const brand=document.getElementById('brand');
  brand.addEventListener('click',event=>{
    const selected=q.get('labelfx')||(q.get('gpu20k')==='1'||!q.has('model')?'gpu20k':'none');
