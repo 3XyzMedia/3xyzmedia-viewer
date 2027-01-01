@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><base href="../v19/">
-<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v50/clock-fx.js","../v50/clock49.js":"../v50/clock49.js?zones=2"}}</script><script>if(!location.search)location.replace("https://3xyzmedia.github.io/3xyzmedia-viewer/v50/?model=Prism_Clock_Live.glb&fxui=1&v=jeyJwIjogWzAsIDAsIDBdLCAibSI6IFswLCAwLCAwXSwgIm8iOiBbMTUsIDcsIDBdLCAiZCI6IDE3NSwgInUiOiAiWSIsICJlZiI6IDEsICJmeEJ1dHRvbnMiOiBbMTEsIDE1LCAxNiwgMTcsIDhdfQ")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"../v37/mesh-fx37.js":"../v50/clock-fx.js"}}</script><script>if(!location.search)location.replace("https://3xyzmedia.github.io/3xyzmedia-viewer/v50/?model=Prism_Clock_Live.glb&fxui=1&v=jeyJwIjogWzAsIDAsIDBdLCAibSI6IFswLCAwLCAwXSwgIm8iOiBbMTUsIDcsIDBdLCAiZCI6IDE3NSwgInUiOiAiWSIsICJlZiI6IDEsICJmeEJ1dHRvbnMiOiBbMTEsIDE1LCAxNiwgMTcsIDhdfQ")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b12"><meta name="description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
 <meta property="og:title" content="3XyzMedia RGB Bridge™ — From Geometry to Gaussian Reality">
 <meta property="og:description" content="3XyzMedia RGB Bridge™ — direct conversion of existing 3D geometry, textured meshes, CAD-derived models and RGB point clouds into Gaussian Splats without conventional photo-based training.">
@@ -160,56 +160,6 @@ window.addEventListener('mesh-fx-ready',()=>{
  const names={1:'burst',2:'vortex',3:'unveil',4:'rainbow',5:'spiral',6:'fire'};
  let activeId=1;
  const enabled=()=>document.getElementById('fxToggle').getAttribute('aria-pressed')!=='false';
- // The shared clock card keeps the author's shortcut row unchanged.
- if(q.get('clockzones')==='1' && window.clock49?.clock && !document.getElementById('clockCities')){
-   const bar=document.getElementById('fxShortcuts');
-   const cities=document.createElement('aside');
-   cities.id='clockCities';
-   cities.className='fx-shortcuts';
-   cities.setAttribute('aria-label','Часовой пояс');
-   cities.hidden=true;
-   document.body.appendChild(cities);
-   const time=()=>bar.querySelector('[data-shortcut="11"]');
-   function closeCities(){
-     cities.hidden=true;
-     time()?.setAttribute('aria-expanded','false');
-   }
-   function syncCities(){
-     if(!enabled() || !window.clock49.state()[11])closeCities();
-     for(const b of cities.children){
-       const selected=window.clock49.timeZone===b.dataset.zone;
-       b.setAttribute('aria-pressed',String(selected));
-       b.style.background=selected?'#146269':'';
-     }
-   }
-   for(const [label,zone] of [['Москва','Europe/Moscow'],['Магадан','Asia/Magadan']]){
-     const b=document.createElement('button');
-     b.type='button';
-     b.dataset.zone=zone;
-     b.textContent=label;
-     b.onclick=()=>window.clock49.setTimeZone(zone);
-     cities.appendChild(b);
-   }
-   bar.addEventListener('click',event=>{
-     const button=time();
-     if(!button || event.target!==button || !enabled() || !window.clock49.state()[11])return;
-     const rect=button.getBoundingClientRect();
-     cities.hidden=false;
-     cities.style.bottom=(innerHeight-rect.top+5)+'px';
-     cities.style.left=Math.max(8,Math.min(rect.left,innerWidth-cities.offsetWidth-8))+'px';
-     button.setAttribute('aria-expanded','true');
-     syncCities();
-   });
-   document.addEventListener('pointerdown',event=>{
-     if(!cities.hidden && !cities.contains(event.target) && event.target!==time())closeCities();
-   },true);
-   document.addEventListener('keydown',event=>{
-     if(!cities.hidden && event.key==='Escape'){closeCities();time()?.focus()}
-   });
-   window.addEventListener('resize',closeCities);
-   window.addEventListener('clock49-change',syncCities);
-   window.addEventListener('xyz-viewer-fx-off',closeCities);
- }
  window.meshControl40=id=>{
    const keys={gpuZoom:'g57Zoom',gpuModelRadius:'g67ModelRadius',gpuBurstPower:'g67ModelPower'};if(keys[id]&&q.has(keys[id]))return Number(q.get(keys[id]));
    const settings=state.fxSettings?.[activeId]||{};
