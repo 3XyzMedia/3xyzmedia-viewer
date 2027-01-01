@@ -55,12 +55,42 @@ for(const side of [1,-1]){
  let particleFX,raf=0,startTime=0,from=[],lastTouch=performance.now(),flight=null,preset=0,lastFrame=0;
  const modelCanvas=document.getElementById('glbScene36');
  const blocked=()=>document.getElementById('fxToggle')?.getAttribute('aria-pressed')==='false'||document.getElementById('toolEffects')?.getAttribute('aria-pressed')==='false';
+ const zones = new Map([
+  ['Europe/Moscow', 3],
+  ['Asia/Magadan', 11]
+ ]);
+ let zone = '', formatter, cachedMinute, zonedHour;
+ function selectZone(value) {
+  zone = zones.has(value) ? value : '';
+  cachedMinute = undefined;
+  formatter = null;
+  if (zone) {
+   try {
+    formatter = new Intl.DateTimeFormat('en-GB', {
+     timeZone: zone, hour: '2-digit', hourCycle: 'h23'
+    });
+   } catch {
+    // Older mobile engines can lack the IANA entry for Magadan.
+   }
+  }
+ }
+ function clockHour(date) {
+  if (!zone) return date.getHours();
+  const minute = Math.floor(date.getTime() / 60000);
+  if (minute !== cachedMinute) {
+   cachedMinute = minute;
+   zonedHour = formatter ? Number(formatter.format(date)) :
+    (date.getUTCHours() + zones.get(zone)) % 24;
+  }
+  return zonedHour;
+ }
  function schedule(){if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){
   raf=0;const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
   const active=!blocked(), busy=!!particleFX?.mode;
   extras.visible=active&&!busy;fx.visible=!!opts[9];
-  const date=new Date(),sec=date.getSeconds()+date.getMilliseconds()/1000,min=date.getMinutes()+sec/60,hour=date.getHours()%12+min/60;
+  const date=new Date(),sec=date.getSeconds()+date.getMilliseconds()/1000,min=(zone ? date.getUTCMinutes() : date.getMinutes())+sec/60;
+  const hours=clockHour(date), hour=hours%12+min/60;
   const phase=Math.min(1,Math.max(0,(now-startTime)/2200)),sm=phase*phase*(3-2*phase);
   for(const [idx,h] of hands.entries()){
    if(busy)continue;
@@ -71,7 +101,7 @@ for(const side of [1,-1]){
   }
   for(const {m,i,side} of grains){m.visible=!!opts[12]&&!!opts[11];if(m.visible){const h=hands.find(h=>h.side===side&&h.type==='second');const angle=h.o.rotation.z+side*i*.016;m.position.set(-Math.sin(angle)*(.145+i*.0003),Math.cos(angle)*.145-i*i*.00004,side*.052)}}
   U.t.value=now/1000;U.age.value=active?(opts.age||0)/100:0;U.fog.value=active?(opts.fog||0)/100:0;
-  U.day.value=active&&opts[13]?(.5+.5*Math.cos((date.getHours()+date.getMinutes()/60)*Math.PI/12)):0;
+  U.day.value=active&&opts[13]?(.5+.5*Math.cos((hours+min/60)*Math.PI/12)):0;
   U.spot.value=+(active&&!!opts[14]);U.film.value=+(active&&!!opts[15]);U.shine.value=+(active&&!!opts[10]);
   const cam=window.clockCamera49;
   if(active&&cam&&!cam.busy()){
@@ -81,8 +111,17 @@ for(const side of [1,-1]){
   render();
   if(active&&(opts[10]||opts[11]||opts[13]||opts[14]||opts[15]||opts[16]||flight))schedule()
  }
- function toggle(id){if(id===17){const cam=window.clockCamera49;if(!cam||cam.busy())return;const views=[[0,0,200],[35,22,180],[0,70,200],[0,0,110]],src=cam.get(),dst=views[preset++%views.length].slice();dst[0]=src[0]+((dst[0]-src[0]+540)%360-180);flight={t:performance.now(),src,dst}}
- else{opts[id]=!opts[id];if(id===12&&opts[id]&&!opts[11])toggle(11);if(id===11&&opts[id]){from=hands.map(h=>h.o.rotation.z);startTime=performance.now()}}
+ function toggle(id, timeZone = ''){
+ if(id === 11) {
+  opts[11] = !opts[11] || zone !== timeZone;
+  selectZone(opts[11] ? timeZone : '');
+  if(opts[11]) {
+   from = hands.map(h => h.o.rotation.z);
+   startTime = performance.now();
+  }
+ }
+ else if(id===17){const cam=window.clockCamera49;if(!cam||cam.busy())return;const views=[[0,0,200],[35,22,180],[0,70,200],[0,0,110]],src=cam.get(),dst=views[preset++%views.length].slice();dst[0]=src[0]+((dst[0]-src[0]+540)%360-180);flight={t:performance.now(),src,dst}}
+ else{opts[id]=!opts[id];if(id===12&&opts[id]&&!opts[11])toggle(11);}
  schedule();window.dispatchEvent(new Event('clock49-change'))}
  let tap=null;const ignore=e=>e.target.closest('button,input,select,aside,nav,#panel,#toolbar,#fxLab26,#gpu57Panel');
  document.addEventListener('pointerdown',e=>{if(ignore(e))return;lastTouch=performance.now();flight=null;tap=e.isPrimary?[e.clientX,e.clientY]:null},true);
@@ -96,6 +135,6 @@ for(const side of [1,-1]){
  if(t>0&&Math.hypot(start.x+t*dir.x,start.y+t*dir.y)<.163)toggle(11)
  },true);
  document.addEventListener('wheel',()=>{lastTouch=performance.now();flight=null},{passive:true});
- const api={toggle,connect(f){particleFX=f;schedule()},state:()=>({...opts}),apply(s){Object.assign(opts,s||{});schedule()},refresh:schedule};
+ const api={toggle,get timeZone(){return zone},connect(f){particleFX=f;schedule()},state:()=>({...opts}),apply(s){Object.assign(opts,s||{});schedule()},refresh:schedule};
  return api;
 }
